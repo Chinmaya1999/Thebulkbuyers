@@ -107,7 +107,10 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy.pem
           chmod 600 ~/.ssh/deploy.pem
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          if ! ssh-keyscan -T 20 -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts; then
+            echo "::error::Cannot reach the server over SSH (port 22). Check that the EC2_HOST secret is the instance's current public IP, the instance is running, and its security group allows SSH from GitHub Actions."
+            exit 1
+          fi
           cat >> ~/.ssh/config <<EOF
           Host ec2
             HostName ${{ secrets.EC2_HOST }}

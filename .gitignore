@@ -6,3 +6,6 @@ client/dist
 .DS_Store
 .pgdata
 database/export
+
+# private keys must never be committed
+*.pem
