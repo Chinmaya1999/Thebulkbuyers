@@ -21,7 +21,8 @@ export default function App() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   // First visit to the home page: brand splash, then the choice between our two businesses.
-  if (pathname === '/' && !hasPickedStore()) return <Splash />;
+  // The chooser has its own address (/welcome), so the browser's Back button returns to it from the store.
+  if (pathname === '/' && !hasPickedStore()) return <Navigate to="/welcome" replace />;
   return <Routes>
     <Route path="/welcome" element={<Splash />} /><Route path="/agri" element={<Agri />} />
     <Route element={<Layout />}>

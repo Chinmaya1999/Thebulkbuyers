@@ -18,8 +18,11 @@ const BUSINESSES = [
   { id: 'agri', name: 'Agri Global', tag: 'Agriculture', text: 'Agriculture products supplied in bulk.', cta: 'View agri products', image: unsplash('photo-1500382017468-9049fed747ef', 1400) }
 ];
 
+let introSeen = false; // coming back to the chooser skips the logo intro
+
 export default function Splash() {
-  const [intro, setIntro] = useState(true), reduce = useReducedMotion(), navigate = useNavigate();
+  const [intro, setIntro] = useState(!introSeen), reduce = useReducedMotion(), navigate = useNavigate();
+  useEffect(() => { if (!intro) introSeen = true; }, [intro]);
   useEffect(() => { const t = setTimeout(() => setIntro(false), reduce ? 1200 : 2600); return () => clearTimeout(t); }, [reduce]);
   useEffect(() => { document.title = 'Bulk Buyers — Apparel & Agriculture in Bulk'; }, []);
 
