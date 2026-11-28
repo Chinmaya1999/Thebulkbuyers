@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { q, migrate } = require('../db');
 const taxonomy = require('./taxonomy');
 const demo = require('./demo-catalogue');
+const seedUntold = require('./untold');
 const { parseSizes } = require('../util');
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -225,6 +226,8 @@ async function run() {
   await seedCore();
   const demo = process.env.SEED_DEMO ? process.env.SEED_DEMO === 'true' : process.env.NODE_ENV !== 'production';
   if (demo) await seedDemo(loadCatalogue());
+  // Live-site catalogue update (loads once); development and CI databases stay unchanged.
+  if (process.env.NODE_ENV === 'production') await seedUntold().catch(e => console.error('UNTOLD catalogue not loaded:', e.message));
 }
 module.exports = { run, subId };
 if (require.main === module) run().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });

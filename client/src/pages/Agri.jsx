@@ -5,7 +5,7 @@ import '../styles/splash.css';
 export default function Agri() {
   const { contact: C } = useSite();
   return <main className="agri-page">
-    <img src="/brand/logo.png" alt="The Bulk Buyers" />
+    <img src="/brand/logo.png?v=2" alt="The Bulk Buyers" />
     <p className="eyebrow">Agri Global</p>
     <h1 className="display h-lg">Agriculture products, coming soon</h1>
     <p className="lead">Our online agriculture catalogue is being prepared. For bulk enquiries, contact us directly.</p>

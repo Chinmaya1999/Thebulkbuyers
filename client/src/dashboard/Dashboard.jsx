@@ -43,7 +43,7 @@ export default function Dashboard() {
   const View = cur[2];
   return <div className={'dsh' + (open ? ' open' : '')} data-role={user.role}>
     <aside className="dside" aria-label="Account navigation">
-      <Link to="/" className="logo"><img src="/brand/logo.png" alt="Bulk Buyers" /></Link>
+      <Link to="/" className="logo"><img src="/brand/logo.png?v=2" alt="Bulk Buyers" /></Link>
       <div className="who"><div className="avatar">{user.name.trim()[0].toUpperCase()}</div><div><b>{user.name}</b><small>{LABEL[user.role]}</small></div></div>
       <nav className="dnav">{items.map(([k, l]) => <Link key={k} to={'/dashboard/' + k} className={key === k ? 'on' : ''}>{l}</Link>)}</nav>
       <div className="foot"><Link to="/shop" className="link" style={{ justifySelf: 'start' }}>Back to the shop</Link><button className="link" style={{ justifySelf: 'start', color: 'var(--mute)' }} onClick={async () => { await logout(); nav('/'); }}>Sign out</button></div>

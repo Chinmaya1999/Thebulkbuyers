@@ -13,6 +13,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY server ./server
+# product list and photos loaded once by server/seed/untold.js
+COPY scripts/new-arrival-untold ./scripts/new-arrival-untold
 COPY --from=client /app/client/dist ./client/dist
 USER node
 EXPOSE 3000
