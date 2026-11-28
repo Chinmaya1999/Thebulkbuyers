@@ -1,0 +1,475 @@
+[
+ {
+  "sku": "FM-MEN-037",
+  "fmStyleNo": "702106J",
+  "name": "Minnie Gold Silhouette Top & Wide-Leg Pants",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 311,
+  "fob_usd": 4.85,
+  "color": "#f2ede2",
+  "images": [
+   "FM-MEN-037-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-140",
+  "fmStyleNo": "402717G",
+  "name": "Mickey Mouse Polo & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 382,
+  "fob_usd": 3.7,
+  "color": "#a9aca0",
+  "images": [
+   "FM-MEN-140-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-027",
+  "fmStyleNo": "702125J",
+  "name": "Princess Jasmine Flutter-Sleeve Dress",
+  "type": "Girls Dress",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 335,
+  "fob_usd": 4.2,
+  "color": "#cdeee6",
+  "images": [
+   "FM-MEN-027-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-095",
+  "fmStyleNo": "107384",
+  "name": "Mickey Mouse Print Shirt & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 335,
+  "fob_usd": 5.0,
+  "color": "#ffffff",
+  "images": [
+   "FM-MEN-095-1.jpg",
+   "FM-MEN-095-2.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-026",
+  "fmStyleNo": "702124J",
+  "name": "Disney Princess Top & Shorts",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 256,
+  "fob_usd": 4.0,
+  "color": "#b9a6d4",
+  "images": [
+   "FM-MEN-026-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-002",
+  "fmStyleNo": "702116J",
+  "name": "Minnie Grow Positive Top & Culottes",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 335,
+  "fob_usd": 4.75,
+  "color": "#a9c4ac",
+  "images": [
+   "FM-MEN-002-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-121",
+  "fmStyleNo": "107398",
+  "name": "Bluey Print Shirt & Pants",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 298,
+  "fob_usd": 5.0,
+  "color": "#17223a",
+  "images": [
+   "FM-MEN-121-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-152",
+  "fmStyleNo": "402701G",
+  "name": "All-Over Print Shirt & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 566,
+  "fob_usd": 5.0,
+  "color": "#f4f2ea",
+  "images": [
+   "FM-MEN-152-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-079",
+  "fmStyleNo": "107339",
+  "name": "Snoopy Peanuts Polo & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 500,
+  "fob_usd": 4.85,
+  "color": "#17664a",
+  "images": [
+   "FM-MEN-079-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-004",
+  "fmStyleNo": "702118J",
+  "name": "Love Forever Top & Shorts",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 335,
+  "fob_usd": 4.8,
+  "color": "#f3e9d2",
+  "images": [
+   "FM-MEN-004-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-035",
+  "fmStyleNo": "702105J",
+  "name": "Hello Kitty Top & Flared Pants",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 335,
+  "fob_usd": 4.8,
+  "color": "#dcd8c4",
+  "images": [
+   "FM-MEN-035-1.jpg",
+   "FM-MEN-035-2.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-137",
+  "fmStyleNo": "402695G",
+  "name": "Minnie Mouse Tulle Dress",
+  "type": "Girls Dress",
+  "gender": "Girls",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 381,
+  "fob_usd": 4.3,
+  "color": "#f4cfc4",
+  "images": [
+   "FM-MEN-137-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-124",
+  "fmStyleNo": "107336",
+  "name": "Bluey & Bingo Shirt & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.5,
+  "color": "#93b49c",
+  "images": [
+   "FM-MEN-124-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-106",
+  "fmStyleNo": "107394",
+  "name": "Sonic Print Shirt & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 335,
+  "fob_usd": 5.0,
+  "color": "#a8584a",
+  "images": [
+   "FM-MEN-106-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-110",
+  "fmStyleNo": "107340",
+  "name": "Naruto Print Shirt",
+  "type": "Boys Shirt",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "8/9Y, 9/10Y, 11/12Y, 13/14Y",
+  "stock_qty": 335,
+  "fob_usd": 4.75,
+  "color": "#f2e8d2",
+  "images": [
+   "FM-MEN-110-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-144",
+  "fmStyleNo": "402698G",
+  "name": "Simba Lion King Shirt & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 410,
+  "fob_usd": 5.0,
+  "color": "#d6c4a0",
+  "images": [
+   "FM-MEN-144-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-078",
+  "fmStyleNo": "107338",
+  "name": "Mickey Est. 1928 Polo & Pants",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 476,
+  "fob_usd": 5.0,
+  "color": "#136048",
+  "images": [
+   "FM-MEN-078-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-048",
+  "fmStyleNo": "702111J",
+  "name": "Hello Kitty Frill-Collar Top",
+  "type": "Girls Top",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 500,
+  "fob_usd": 3.0,
+  "color": "#ffffff",
+  "images": [
+   "FM-MEN-048-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-025",
+  "fmStyleNo": "702123J",
+  "name": "Frozen Elsa Cold-Shoulder Top",
+  "type": "Girls Top",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 2.75,
+  "color": "#ffffff",
+  "images": [
+   "FM-MEN-025-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-001",
+  "fmStyleNo": "702115J",
+  "name": "Minnie Floral Bow Dress",
+  "type": "Girls Dress",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.3,
+  "color": "#e0bfb4",
+  "images": [
+   "FM-MEN-001-1.jpg",
+   "FM-MEN-001-2.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-038",
+  "fmStyleNo": "702107J",
+  "name": "Hello Kitty Top & Tulle Skirt",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.7,
+  "color": "#f5f1e4",
+  "images": [
+   "FM-MEN-038-1.jpg",
+   "FM-MEN-038-2.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-013",
+  "fmStyleNo": "702099J",
+  "name": "Minnie & Daisy Top & Wide-Leg Pants",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.8,
+  "color": "#ffffff",
+  "images": [
+   "FM-MEN-013-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-125",
+  "fmStyleNo": "402687G",
+  "name": "Minnie Print Top & Striped Pants",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 842,
+  "fob_usd": 5.0,
+  "color": "#ecc3d4",
+  "images": [
+   "FM-MEN-125-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-128",
+  "fmStyleNo": "402690G",
+  "name": "Minnie Glitter Heart Top & Skirt",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 842,
+  "fob_usd": 4.75,
+  "color": "#e8dae6",
+  "images": [
+   "FM-MEN-128-1.jpg",
+   "FM-MEN-128-2.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-143",
+  "fmStyleNo": "402720G",
+  "name": "Mickey Grey Shirt & Printed Pants",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Baby",
+  "sizes": "0/6M, 6/12M, 12/18M, 18/24M, 2/3Y, 3/4Y",
+  "stock_qty": 842,
+  "fob_usd": 4.85,
+  "color": "#a3a8ac",
+  "images": [
+   "FM-MEN-143-1.jpg",
+   "FM-MEN-143-2.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-003",
+  "fmStyleNo": "702117J",
+  "name": "Minnie Floral Button Top",
+  "type": "Girls Top",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 2.3,
+  "color": "#d9ab94",
+  "images": [
+   "FM-MEN-003-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-005",
+  "fmStyleNo": "702119J",
+  "name": "Minnie Mouse Top & Tulle Skirt",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.5,
+  "color": "#f4cfc0",
+  "images": [
+   "FM-MEN-005-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-006",
+  "fmStyleNo": "702120J",
+  "name": "Minnie Ruffle Top & Pants",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.75,
+  "color": "#a9c4b0",
+  "images": [
+   "FM-MEN-006-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-091",
+  "fmStyleNo": "107341",
+  "name": "Button-Down Shirt & Printed Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 5.0,
+  "color": "#b4bcae",
+  "images": [
+   "FM-MEN-091-1.jpg",
+   "FM-MEN-091-2.jpg",
+   "FM-MEN-091-3.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-082",
+  "fmStyleNo": "100525",
+  "name": "Mickey Floral Shirt & Shorts",
+  "type": "Boys Pyjama Set",
+  "gender": "Boys",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 5.0,
+  "color": "#d9c595",
+  "images": [
+   "FM-MEN-082-1.jpg"
+  ]
+ },
+ {
+  "sku": "FM-MEN-060",
+  "fmStyleNo": "702097J",
+  "name": "Cinnamoroll Top & Pants",
+  "type": "Girls Pyjama Set",
+  "gender": "Girls",
+  "age_group": "Kids",
+  "sizes": "2/3Y, 3/4Y, 5/6Y, 7/8Y",
+  "stock_qty": 736,
+  "fob_usd": 4.75,
+  "color": "#3d6489",
+  "images": [
+   "FM-MEN-060-1.jpg"
+  ]
+ }
+]

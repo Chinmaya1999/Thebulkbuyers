@@ -49,7 +49,9 @@ function facetFilters(req) {
 }
 
 router.get('/categories', async (req, res) => {
-  res.json(await q.all(`SELECT c.id,c.name,c.blurb,c.color,c.image,c.level,c.parent_id,c.sort,
+  res.json(await q.all(`SELECT c.id,c.name,c.blurb,c.color,c.level,c.parent_id,c.sort,
+    -- categories without their own picture (e.g. admin-created ones) borrow their newest product photo
+    COALESCE(NULLIF(c.image,''), (SELECT p.image FROM products p WHERE p.category=c.id AND p.status='approved' AND p.image<>'' ORDER BY p.id DESC LIMIT 1), '') AS image,
     CASE c.level
       WHEN 2 THEN (SELECT COUNT(*) FROM products p WHERE p.subcategory=c.id AND p.status='approved')
       WHEN 1 THEN (SELECT COUNT(*) FROM products p WHERE p.category=c.id AND p.status='approved')
