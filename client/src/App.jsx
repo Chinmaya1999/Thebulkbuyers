@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Listing from './pages/Listing.jsx';
@@ -10,6 +10,8 @@ import Directory from './pages/Directory.jsx';
 import QuickOrder from './pages/QuickOrder.jsx';
 import { About, Contact, NotFound } from './pages/Static.jsx';
 import { Login, Register } from './pages/Auth.jsx';
+import Splash, { hasPickedStore } from './pages/Splash.jsx';
+import Agri from './pages/Agri.jsx';
 import { useAuth } from './auth.jsx';
 
 const Dashboard = lazy(() => import('./dashboard/Dashboard.jsx'));
@@ -17,7 +19,11 @@ const Boot = () => <div style={{ minHeight: '100vh', display: 'grid', placeItems
 
 export default function App() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  // First visit to the home page: brand splash, then the choice between our two businesses.
+  if (pathname === '/' && !hasPickedStore()) return <Splash />;
   return <Routes>
+    <Route path="/welcome" element={<Splash />} /><Route path="/agri" element={<Agri />} />
     <Route element={<Layout />}>
       <Route path="/" element={<Home />} /><Route path="/shop" element={<Listing />} /><Route path="/product" element={<Product />} />
       <Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<Checkout />} /><Route path="/categories" element={<Directory />} /><Route path="/quick-order" element={<QuickOrder />} />

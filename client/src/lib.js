@@ -5,6 +5,8 @@ export const BRAND = {
   email: 'hello@thebulkbuyers.com',
   address: 'Your Office Address, City, State, India'
 };
+// Address of the Agri Global website. While empty, the splash screen opens the built-in /agri page.
+export const AGRI_URL = 'http://3.111.214.203:8090';
 // Stored prices are in INR; they are converted to USD for display only (calculations stay in INR).
 export const INR_PER_USD = 88;
 export const usd = n => (Number(n) || 0) / INR_PER_USD;
