@@ -164,7 +164,7 @@ jobs:
       - name: Health check
         run: |
           for i in $(seq 1 30); do
-            if curl -fs "http://${{ secrets.EC2_HOST }}/healthz"; then echo; echo "Deployed ${GITHUB_SHA}"; exit 0; fi
+            if curl -fs --max-time 10 "http://${{ secrets.EC2_HOST }}:8091/healthz"; then echo; echo "Deployed ${GITHUB_SHA}"; exit 0; fi
             sleep 4
           done
           echo "Health check failed - server logs:"
