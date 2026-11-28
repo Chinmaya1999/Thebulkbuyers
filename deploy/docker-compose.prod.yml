@@ -18,6 +18,6 @@ services:
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     env_file: .env
-    # port 80 on this server belongs to another site, so this app is published on 8091
-    ports: ["8091:3000"]
+    # port 80 on the server belongs to another site, so this app is published on 8080
+    ports: ["8080:3000"]
 volumes: { pgdata: {} }
