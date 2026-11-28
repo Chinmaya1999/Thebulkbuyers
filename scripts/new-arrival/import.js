@@ -2,7 +2,9 @@
 // Usage: BASE=http://localhost:3000 ADMIN_EMAIL=… ADMIN_PASSWORD=… node scripts/new-arrival/import.js
 const fs = require('fs');
 const path = require('path');
-const products = require('./products.json');
+// CATALOGUE=<folder> imports another list (products.json + images/), e.g. scripts/new-arrival-untold.
+const DIR = path.resolve(process.env.CATALOGUE || __dirname);
+const products = require(path.join(DIR, 'products.json'));
 
 const { BASE = 'http://localhost:3000', ADMIN_EMAIL, ADMIN_PASSWORD, MOQ = '100' } = process.env;
 const GROUP = 'garment-apparel', CATEGORY = 'New Arrival';
@@ -25,7 +27,7 @@ async function category(name, parentId, extra = {}) {
 
 async function upload(file) {
   const fd = new FormData();
-  fd.append('image', new Blob([fs.readFileSync(path.join(__dirname, 'images', file))], { type: 'image/jpeg' }), file);
+  fd.append('image', new Blob([fs.readFileSync(path.join(DIR, 'images', file))], { type: 'image/jpeg' }), file);
   return (await api('/admin/upload', { method: 'POST', body: fd })).url;
 }
 
@@ -44,9 +46,9 @@ async function main() {
     const price = Math.round(p.fob_usd * INR_PER_USD * 100) / 100;
     await api('/admin/products', { method: 'POST', body: {
       name: p.name, sku: p.sku, category: cat, subcategory: types[p.type], gender: p.gender, age_group: p.age_group,
-      sizes: p.sizes, colors: [p.color], stock_qty: p.stock_qty, moq: Number(MOQ),
+      sizes: p.sizes, fabric: p.fabric || '', colors: [p.color], stock_qty: p.stock_qty, moq: Number(MOQ),
       price_min: price, price_max: price, retail_price: price, gst_rate: 0, image, gallery, status: 'approved',
-      description: `${p.name}. ${p.type}, style ${p.sku} (FM style no. ${p.fmStyleNo}). Sizes: ${p.sizes}. FOB USD ${p.fob_usd.toFixed(2)} per set/piece.`
+      description: p.description || `${p.name}. ${p.type}, style ${p.sku} (FM style no. ${p.fmStyleNo}). Sizes: ${p.sizes}. FOB USD ${p.fob_usd.toFixed(2)} per set/piece.`
     } });
     added++;
     console.log(`added ${p.sku}  ${p.name}`);

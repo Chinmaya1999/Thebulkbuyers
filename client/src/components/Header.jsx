@@ -9,7 +9,7 @@ import { img, money } from '../lib.js';
 import * as Ic from './icons.jsx';
 import { AnimatePresence, m } from './motion.jsx';
 
-export const Logo = ({ light, h }) => <Link to="/" className="logo" aria-label="Bulk Buyers — home"><img src={light ? '/brand/logo-light.png' : '/brand/logo.png'} alt="Bulk Buyers" width="150" height="46" style={h ? { height: h } : undefined} /></Link>;
+export const Logo = ({ light, h }) => <Link to="/" className="logo" aria-label="Bulk Buyers — home"><img src={light ? '/brand/logo-light.png' : '/brand/logo.png'} alt="Bulk Buyers" width="142" height="46" style={h ? { height: h } : undefined} /></Link>;
 
 const NAV = [['New Arrival', 'garment-apparel-new-arrival'], ['Men', 'mens'], ['Women', 'womens'], ['Kids & Baby', 'kids'], ['Footwear', 'footwear'], ['Sportswear', 'sportswear'], ['Innerwear', 'innerwear'], ['Winter', 'winter']];
 

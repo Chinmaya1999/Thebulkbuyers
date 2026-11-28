@@ -2,14 +2,13 @@
 .splash{position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:200;display:flex;flex-direction:column}
 
 .sp-intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;width:100%}
-.sp-intro img{width:min(520px,82vw);height:auto}
-.sp-name{font:500 clamp(22px,3vw,34px) var(--serif);letter-spacing:.28em;text-transform:uppercase;text-align:center}
+.sp-intro img{width:min(560px,86vw);height:auto}
 .sp-bar{width:min(220px,50vw);height:2px;background:var(--line);overflow:hidden}
-.sp-bar i{display:block;height:100%;background:#8f3394;transform-origin:left}
+.sp-bar i{display:block;height:100%;background:#f96302;transform-origin:left}
 
 .sp-choose{flex:1;display:flex;flex-direction:column;gap:clamp(18px,3vh,34px);width:100%;max-width:1320px;margin-inline:auto;padding:clamp(20px,4vh,44px) var(--gut)}
 .sp-choose header{display:grid;justify-items:center;gap:10px;text-align:center}
-.sp-choose header img{width:min(220px,54vw);height:auto;margin-bottom:6px}
+.sp-choose header img{width:min(260px,64vw);height:auto;margin-bottom:6px}
 .sp-choose h1{font-size:clamp(30px,4.4vw,56px)}
 .sp-cards{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,24px);min-height:360px}
 .sp-card{position:relative;overflow:hidden;display:flex;align-items:flex-end;text-align:left;color:#fff;background:var(--dark);min-height:240px}
@@ -18,7 +17,7 @@
 .sp-card:hover img,.sp-card:focus-visible img{transform:scale(1.06)}
 .sp-card:focus-visible{outline-offset:3px}
 .sp-body{position:relative;z-index:1;display:grid;justify-items:start;gap:8px;padding:clamp(20px,2.6vw,40px)}
-.sp-tag{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:5px 10px;background:#8f3394}
+.sp-tag{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:5px 10px;background:#f96302}
 .sp-card.agri .sp-tag{background:#3f7a3a}
 .sp-title{font:500 clamp(32px,4vw,54px)/1 var(--serif)}
 .sp-text{font-size:14px;max-width:36ch;color:#ece8df}

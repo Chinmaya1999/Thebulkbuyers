@@ -36,12 +36,11 @@ export default function Splash() {
     <AnimatePresence mode="wait">
       {intro
         ? <m.button key="intro" type="button" className="sp-intro" onClick={() => setIntro(false)} aria-label="Skip intro" exit={{ opacity: 0, y: -16 }} transition={{ duration: .45 }}>
-          <m.img src="/brand/logo.png" alt="BBS Bulk Buyers" initial={reduce ? false : { opacity: 0, scale: .86 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease: EASE }} />
-          <m.span className="sp-name" {...rise(.5)}>The Bulk Buyers</m.span>
+          <m.img src="/brand/logo.png" alt="The Bulk Buyers" initial={reduce ? false : { opacity: 0, scale: .86 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease: EASE }} />
           <span className="sp-bar"><m.i initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reduce ? 1.1 : 2.4, ease: 'easeInOut' }} /></span>
         </m.button>
         : <m.main key="choose" className="sp-choose" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .4 }}>
-          <m.header {...rise()}><img src="/brand/logo.png" alt="BBS Bulk Buyers" /><p className="eyebrow">One group · Two businesses</p><h1>What are you looking for?</h1></m.header>
+          <m.header {...rise()}><img src="/brand/logo.png" alt="The Bulk Buyers" /><p className="eyebrow">One group · Two businesses</p><h1>What are you looking for?</h1></m.header>
           <div className="sp-cards">
             {BUSINESSES.map((b, i) => <m.button key={b.id} type="button" className={'sp-card ' + b.id} onClick={() => choose(b.id)} {...rise(.15 + i * .12)}>
               <img src={b.image} alt="" />
