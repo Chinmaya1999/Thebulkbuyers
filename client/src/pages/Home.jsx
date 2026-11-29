@@ -12,14 +12,15 @@ import { m, Reveal, useReducedMotion } from '../components/motion.jsx';
 
 const HERO = unsplash('photo-1483985988355-763728e1935b', 2600), HERO2 = unsplash('photo-1507679799987-c73779587ccf', 900), CTA_BG = unsplash('photo-1445205170230-053b83016050', 2400);
 
-// The 16 discovery tiles. `cat` = a whole category; `match` = product types (by name) across categories.
+// The discovery tiles. `cat` = a whole category; `match` = product types (by name) across categories.
+// Each tile has its own fixed `photo`, so none is blank or repeated whatever the catalogue contains.
 const TILES = [
-  { label: "Men's Fashion", cat: 'mens' }, { label: "Women's Fashion", cat: 'womens' }, { label: 'Kids & Baby', cat: 'kids' },
-  { label: 'T-Shirts & Polos', match: /(^|\s)(t-shirts?|polo)/i }, { label: 'Shirts & Tops', match: /(shirts|tops|blouses|tunics)$/i, not: /(t-shirts|sweatshirts)/i },
-  { label: 'Jeans & Trousers', match: /(jeans|trousers|pants|chinos|jeggings|palazzos|joggers)/i }, { label: 'Dresses & Gowns', match: /(dress|gown)/i },
-  { label: 'Jackets & Hoodies', match: /(jacket|hoodie|windcheater|parka|blazer)/i }, { label: 'Sweaters & Knitwear', match: /(sweater|cardigan|woollen|beanie|knit)/i },
-  { label: 'Activewear', cat: 'sportswear' }, { label: 'Innerwear & Nightwear', cat: 'innerwear' },
-  { label: 'Footwear & Shoes', cat: 'footwear' }
+  { label: "Men's Fashion", photo: 'photo-1594938298603-c8148c4dae35', cat: 'mens' }, { label: "Women's Fashion", photo: 'photo-1572804013309-59a88b7e92f1', cat: 'womens' }, { label: 'Kids & Baby', photo: 'photo-1503944583220-79d8926ad5e2', cat: 'kids' },
+  { label: 'T-Shirts & Polos', photo: 'photo-1489987707025-afc232f7ea0f', match: /(^|\s)(t-shirts?|polo)/i }, { label: 'Shirts & Tops', photo: 'photo-1602810318383-e386cc2a3ccf', match: /(shirts|tops|blouses|tunics)$/i, not: /(t-shirts|sweatshirts)/i },
+  { label: 'Jeans & Trousers', photo: 'photo-1604176354204-9268737828e4', match: /(jeans|trousers|pants|chinos|jeggings|palazzos|joggers)/i }, { label: 'Dresses & Gowns', photo: 'photo-1595777457583-95e059d581b8', match: /(dress|gown)/i },
+  { label: 'Jackets & Hoodies', photo: 'photo-1591047139829-d91aecb6caea', match: /(jacket|hoodie|windcheater|parka|blazer)/i }, { label: 'Sweaters & Knitwear', photo: 'photo-1434389677669-e08b4cac3105', match: /(sweater|cardigan|woollen|beanie|knit)/i },
+  { label: 'Activewear', photo: 'photo-1571019613454-1cb2f99b2d8b', cat: 'sportswear' }, { label: 'Innerwear & Nightwear', photo: 'photo-1562157873-818bc0726f68', cat: 'innerwear' },
+  { label: 'Footwear & Shoes', photo: 'photo-1542291026-7eec264c27ff', cat: 'footwear' }
 ];
 const season = () => { const mo = new Date().getMonth() + 1; return [11, 12, 1, 2].includes(mo) ? 'Winter' : [3, 4, 5, 6].includes(mo) ? 'Summer' : mo === 10 ? 'Festive' : 'Autumn'; };
 const COLLECTIONS = [['New arrivals', 'sort=new'], ['Trending wholesale', 'sort=popular'], ['Best sellers', 'sort=bestseller'], ['Premium collections', 'sort=price_desc'], [`Seasonal essentials · ${season()}`, `season=${season()}&sort=popular`], ['Exclusive bulk deals', 'sort=deal']];
@@ -43,7 +44,6 @@ function Hero({ stats }) {
 
 export default function Home() {
   const stats = useAsync(() => api('/stats').catch(() => null)), { data: nodes, cats } = useCategories();
-  const all = useAsync(() => api('/products?limit=100&sort=popular').then(r => r.items).catch(() => []), []);
   const mfr = useAsync(() => api('/manufacturers').catch(() => []), []);
   const [tab, setTab] = useState(0), [coll, setColl] = useState({}), [cl, setCl] = useState(true);
   useEffect(() => { document.title = 'Bulk Buyers — Wholesale Garments & Apparel Marketplace'; }, []);
@@ -51,10 +51,9 @@ export default function Home() {
 
   const tiles = useMemo(() => { if (!nodes) return []; const types = nodes.filter(n => n.level === 2);
     return TILES.map(t => { let subs = [], count = 0, href;
-      if (t.cat) { const c = nodes.find(n => n.id === t.cat); count = c?.count || 0; href = '/shop?cat=' + t.cat; var fallback = c?.image; }
-      else { const ms = types.filter(n => t.match.test(n.name) && !(t.not && t.not.test(n.name)) && (!t.only || n.parent_id === t.only)); subs = ms.map(n => n.id); count = ms.reduce((s, n) => s + n.count, 0); href = `/shop?subs=${subs.join(',')}&label=${encodeURIComponent(t.label)}`; fallback = ''; }
-      const hit = (all.data || []).find(p => t.cat ? p.category === t.cat : subs.includes(p.subcategory));
-      return { ...t, count, href, image: hit?.image || fallback }; }); }, [nodes, all.data]);
+      if (t.cat) { const c = nodes.find(n => n.id === t.cat); count = c?.count || 0; href = '/shop?cat=' + t.cat; }
+      else { const ms = types.filter(n => t.match.test(n.name) && !(t.not && t.not.test(n.name)) && (!t.only || n.parent_id === t.only)); subs = ms.map(n => n.id); count = ms.reduce((s, n) => s + n.count, 0); href = `/shop?subs=${subs.join(',')}&label=${encodeURIComponent(t.label)}`; }
+      return { ...t, count, href, image: 'https://images.unsplash.com/' + t.photo }; }); }, [nodes]);
 
   return <>
     <Hero stats={stats.data} />
