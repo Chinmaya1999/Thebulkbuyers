@@ -1,8 +1,8 @@
 export const BRAND = {
   name: 'Bulk Buyers',
-  phone: '+91 00000 00000',
+  phone: '+971-6986093',
   whatsapp: '910000000000', // country code + number, no "+"
-  email: 'hello@thebulkbuyers.com',
+  email: 'Contact@thebulkbuyers.com',
   address: 'Your Office Address, City, State, India'
 };
 // Address of the Agri Global website. While empty, the splash screen opens the built-in /agri page.

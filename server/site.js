@@ -16,7 +16,7 @@ const SITE_DEFAULTS = {
     cta1Label: 'Explore collections', cta1Url: '/categories', cta2Label: 'Shop wholesale deals', cta2Url: '/shop?sort=deal',
     caption: 'Autumn · Winter wholesale edit'
   },
-  contact: { phone: '+91 00000 00000', whatsapp: '910000000000', email: 'hello@thebulkbuyers.com', address: 'Your Office Address, City, State, India' },
+  contact: { phone: '+971-6986093', whatsapp: '910000000000', email: 'Contact@thebulkbuyers.com', address: 'Your Office Address, City, State, India' },
   about: { title: 'A bridge for bold ideas', lead: 'From concept and design to sourcing and large-scale manufacturing — fast, reliable, scalable solutions for global brands.' },
   footer: { legal: 'A proud venture of The Bulk Buyers FZC LLC\nUUO Innovation Pvt Ltd\nOfficial platform of BBS International', newsletterTitle: 'Wholesale intelligence, monthly', newsletterText: 'New collections, bulk deals and sourcing notes. No spam.' }
 };
