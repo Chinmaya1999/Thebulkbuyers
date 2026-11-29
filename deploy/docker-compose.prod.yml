@@ -18,6 +18,17 @@ services:
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     env_file: .env
-    # port 80 on the server belongs to another site, so this app is published on 8080
-    ports: ["8080:3000"]
-volumes: { pgdata: {} }
+    # these override .env: the site is served over HTTPS by the caddy service
+    environment:
+      PUBLIC_URL: https://thebulkbuyers.com
+      COOKIE_SECURE: "true"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443", "443:443/udp", "8080:8080"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificates - keep this volume
+      - caddy_config:/config
+volumes: { pgdata: {}, caddy_data: {}, caddy_config: {} }

@@ -7,5 +7,5 @@ read -r -p "Live admin email: " ADMIN_EMAIL
 read -r -s -p "Live admin password (stays hidden): " ADMIN_PASSWORD
 echo
 
-BASE="${BASE:-http://15.206.93.52:8080}" ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+BASE="${BASE:-https://thebulkbuyers.com}" ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASSWORD="$ADMIN_PASSWORD" \
   CATALOGUE=scripts/new-arrival-untold node scripts/new-arrival/import.js

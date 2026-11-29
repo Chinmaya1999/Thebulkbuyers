@@ -145,6 +145,7 @@ jobs:
       - name: Upload compose file and environment
         run: |
           scp deploy/docker-compose.prod.yml ec2:thebulkbuyers/docker-compose.yml
+          scp deploy/Caddyfile ec2:thebulkbuyers/Caddyfile
           umask 077
           printf '%s\n' "${{ secrets.PROD_ENV_FILE }}" > prod.env
           echo "APP_IMAGE=${IMAGE}:${GITHUB_SHA}" >> prod.env
@@ -158,13 +159,15 @@ jobs:
           echo '${{ secrets.DOCKERHUB_TOKEN }}' | sudo docker login -u '${{ secrets.DOCKERHUB_USERNAME }}' --password-stdin
           sudo docker compose pull
           sudo docker compose up -d --remove-orphans
+          # pick up Caddyfile changes
+          sudo docker compose up -d --no-deps --force-recreate caddy
           sudo docker image prune -f
           sudo docker logout
           REMOTE
       - name: Health check
         run: |
           for i in $(seq 1 30); do
-            if curl -fs --max-time 10 "http://${{ secrets.EC2_HOST }}:8080/healthz"; then echo; echo "Deployed ${GITHUB_SHA}"; exit 0; fi
+            if curl -fs --max-time 10 https://thebulkbuyers.com/healthz && curl -fs --max-time 10 https://api.thebulkbuyers.com/healthz; then echo; echo "Deployed ${GITHUB_SHA}"; exit 0; fi
             sleep 4
           done
           echo "Health check failed - server logs:"

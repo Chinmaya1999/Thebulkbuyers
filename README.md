@@ -69,6 +69,7 @@ Express serves the API **and** the built React app from one process. Product pho
 - **Render**: `render.yaml` provisions the web service + Postgres.
 - **Railway / Fly / any Docker host**: use the `Dockerfile` and set `DATABASE_URL` (+ `DATABASE_SSL=true` if your provider requires it).
 - Serve over HTTPS (auth cookies are `Secure` in production). `SEED_DEMO` stays `false`.
+- **EC2 (live)**: pushing to `main` deploys `deploy/docker-compose.prod.yml`. Caddy (`deploy/Caddyfile`) serves https://thebulkbuyers.com and https://api.thebulkbuyers.com (API only) with auto-renewing certificates. The server needs ports 80 and 443 open.
 
 ## Security
 - **Authentication:** bcrypt passwords, signed httpOnly `SameSite=Lax` cookie (7 days, `Secure` in production). Changing or admin-resetting a password revokes every other session. 5 failed logins lock the account for 15 minutes (`MAX_LOGIN_FAILS`). Suspending a user signs them out immediately. Self-registration only creates buyers.

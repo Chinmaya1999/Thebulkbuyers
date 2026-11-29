@@ -27,7 +27,8 @@ async function main() {
   app.set('trust proxy', 1);
   const HTTP_ONLY = process.env.COOKIE_SECURE === 'false'; // plain-HTTP deployment (no TLS yet): don't force https
   app.use(helmet({
-    hsts: !HTTP_ONLY,
+    // no includeSubDomains: other subdomains (e.g. email) are hosted elsewhere
+    hsts: HTTP_ONLY ? false : { includeSubDomains: false },
     contentSecurityPolicy: {
       directives: {
         ...(HTTP_ONLY ? { upgradeInsecureRequests: null } : {}),

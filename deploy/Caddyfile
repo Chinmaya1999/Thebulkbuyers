@@ -1,0 +1,27 @@
+# HTTPS front door. Caddy gets and renews Let's Encrypt certificates itself and redirects http → https.
+{
+	email pradipta@uuoinnovation.com
+}
+
+thebulkbuyers.com {
+	reverse_proxy app:3000
+}
+
+www.thebulkbuyers.com {
+	redir https://thebulkbuyers.com{uri} permanent
+}
+
+api.thebulkbuyers.com {
+	@api path /api/* /uploads/* /healthz
+	handle @api {
+		reverse_proxy app:3000
+	}
+	handle {
+		respond `{"error":"Not found"}` 404
+	}
+}
+
+# Old links to port 8080 and visits by bare IP address go to the website.
+http://:8080, :80 {
+	redir https://thebulkbuyers.com{uri} permanent
+}
