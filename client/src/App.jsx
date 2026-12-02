@@ -8,6 +8,7 @@ import CartPage from './pages/Cart.jsx';
 import Checkout from './pages/Checkout.jsx';
 import Directory from './pages/Directory.jsx';
 import QuickOrder from './pages/QuickOrder.jsx';
+import Pools from './pages/Pools.jsx';
 import { About, Contact, NotFound } from './pages/Static.jsx';
 import { Login, Register } from './pages/Auth.jsx';
 import Splash, { hasPickedStore } from './pages/Splash.jsx';
@@ -27,7 +28,7 @@ export default function App() {
     <Route path="/welcome" element={<Splash />} /><Route path="/agri" element={<Agri />} />
     <Route element={<Layout />}>
       <Route path="/" element={<Home />} /><Route path="/shop" element={<Listing />} /><Route path="/product" element={<Product />} />
-      <Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<Checkout />} /><Route path="/categories" element={<Directory />} /><Route path="/quick-order" element={<QuickOrder />} />
+      <Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<Checkout />} /><Route path="/categories" element={<Directory />} /><Route path="/quick-order" element={<QuickOrder />} /><Route path="/pools" element={<Pools />} />
       <Route path="/about" element={<About />} /><Route path="/contact" element={<Contact />} /><Route path="/login" element={<Login />} /><Route path="/register" element={<Register />} />
       <Route path="*" element={<NotFound />} />
     </Route>

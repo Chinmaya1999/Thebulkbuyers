@@ -64,6 +64,7 @@ export default function Product() {
         <div className="pbox" id="order"><BulkMatrix p={p} initialQty={initialQty} onTotals={setTotals} apiRef={apiRef} /></div>
         <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', alignItems: 'center' }}>
           <button className="link" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }} onClick={() => toggleWish(p.id, () => nav('/login?next=' + encodeURIComponent(`/product?p=${p.slug}`)))}><Ic.Heart width="15" style={{ fill: on ? 'currentColor' : 'none' }} />{on ? 'Saved to wishlist' : 'Add to wishlist'}</button>
+          {p.stock_qty === 0 && <Link className="link" to={`/pools?product=${encodeURIComponent(p.slug)}`}>Start or join an MOQ pool</Link>}
           <span className="label" style={{ display: 'inline-flex', gap: 8 }}><Ic.Shield width="15" />Verified manufacturer</span><span className="label" style={{ display: 'inline-flex', gap: 8 }}><Ic.Truck width="15" />Ships from factory</span></div>
       </div></div>
 

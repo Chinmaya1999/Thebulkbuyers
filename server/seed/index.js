@@ -203,9 +203,14 @@ async function seedDemo(cat) {
       const qty = p.moq * (1 + (i % 6)), bid = buyers[i % 3], sid = sellerFor[p.cat], days = Math.max(0, 7 - Math.floor(i / 3.2)) * 30 + ((i * 3) % 20);
       const rfq = await q.insert(`INSERT INTO rfqs(buyer_id,product_id,category,title,quantity,target_price,destination,notes,status,created_at) VALUES(?,?,?,?,?,?,?,?,'accepted', now() - make_interval(days => ?))`, bid, ids[k], c, p.name, qty, Math.round(p.price[0] * 0.95), dests[i % 3], 'Custom labels, polybag packing.', days);
       const price = Math.round(p.price[0] + (p.price[1] - p.price[0]) * 0.3);
-      const quote = await q.insert(`INSERT INTO quotes(rfq_id,seller_id,price,lead_days,notes,status,created_at) VALUES(?,?,?,?,?,'accepted', now() - make_interval(days => ?))`, rfq, sid, price, p.lead, 'FOB Mumbai. 30% advance.', days);
+      const terms = 'FOB Mumbai. 30% advance.';
+      const quote = await q.insert(`INSERT INTO quotes(rfq_id,seller_id,price,quantity,lead_days,payment_terms,specifications,notes,status,created_at)
+        VALUES(?,?,?,?,?,?,?,?,'accepted', now() - make_interval(days => ?))`, rfq, sid, price, qty, p.lead, terms, 'Custom labels, polybag packing.', terms, days);
+      await q.run(`INSERT INTO quote_offers(quote_id,actor_id,price,quantity,lead_days,payment_terms,specifications,message,created_at)
+        VALUES(?,?,?,?,?,?,?,?, now() - make_interval(days => ?))`, quote, sid, price, qty, p.lead, terms, 'Custom labels, polybag packing.', 'Initial supplier quotation', days);
       const total = price * qty;
-      await q.run(`INSERT INTO orders(rfq_id,quote_id,buyer_id,seller_id,product_id,title,quantity,unit_price,total,commission,destination,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?, now() - make_interval(days => ?), now() - make_interval(days => ?))`, rfq, quote, bid, sid, ids[k], p.name, qty, price, total, Math.round(total * 0.03), dests[i % 3], statuses[i % statuses.length], days, days);
+      await q.run(`INSERT INTO orders(rfq_id,quote_id,buyer_id,seller_id,product_id,title,quantity,unit_price,total,commission,destination,payment_terms,specifications,status,created_at,updated_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?, ?, now() - make_interval(days => ?), now() - make_interval(days => ?))`, rfq, quote, bid, sid, ids[k], p.name, qty, price, total, Math.round(total * 0.03), dests[i % 3], terms, 'Custom labels, polybag packing.', statuses[i % statuses.length], days, days);
     }
     for (const [k, bid, qty] of [[0, b1, 1200], [9, b2, 800], [12, b3, 500], [3, b1, 2000]]) {
       const p = cat.products[k];

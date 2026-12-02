@@ -33,10 +33,28 @@ CREATE TABLE IF NOT EXISTS rfqs(
 );
 CREATE TABLE IF NOT EXISTS quotes(
   id SERIAL PRIMARY KEY, rfq_id INTEGER NOT NULL REFERENCES rfqs(id) ON DELETE CASCADE,
-  seller_id INTEGER NOT NULL REFERENCES users(id), price DOUBLE PRECISION NOT NULL, lead_days INTEGER DEFAULT 30,
+  seller_id INTEGER NOT NULL REFERENCES users(id), price DOUBLE PRECISION NOT NULL, quantity INTEGER NOT NULL DEFAULT 0,
+  lead_days INTEGER DEFAULT 30, payment_terms TEXT DEFAULT '', specifications TEXT DEFAULT '',
   notes TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','accepted','rejected')),
   created_at TIMESTAMPTZ DEFAULT now(), UNIQUE(rfq_id, seller_id)
 );
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS quantity INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS payment_terms TEXT NOT NULL DEFAULT '';
+ALTER TABLE quotes ADD COLUMN IF NOT EXISTS specifications TEXT NOT NULL DEFAULT '';
+UPDATE quotes qt SET quantity=r.quantity FROM rfqs r WHERE qt.rfq_id=r.id AND qt.quantity=0;
+CREATE TABLE IF NOT EXISTS quote_offers(
+  id SERIAL PRIMARY KEY, quote_id INTEGER NOT NULL REFERENCES quotes(id) ON DELETE CASCADE,
+  actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  price DOUBLE PRECISION NOT NULL, quantity INTEGER NOT NULL, lead_days INTEGER NOT NULL,
+  payment_terms TEXT NOT NULL DEFAULT '', specifications TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_quote_offers_quote ON quote_offers(quote_id,id);
+INSERT INTO quote_offers(quote_id,actor_id,price,quantity,lead_days,payment_terms,specifications,message,created_at)
+SELECT qt.id, qt.seller_id, qt.price, qt.quantity, qt.lead_days, qt.payment_terms, qt.specifications,
+  COALESCE(NULLIF(qt.notes,''),'Initial quotation'), qt.created_at
+FROM quotes qt
+WHERE NOT EXISTS (SELECT 1 FROM quote_offers qo WHERE qo.quote_id=qt.id);
 CREATE TABLE IF NOT EXISTS orders(
   id SERIAL PRIMARY KEY, rfq_id INTEGER REFERENCES rfqs(id), quote_id INTEGER REFERENCES quotes(id),
   buyer_id INTEGER NOT NULL REFERENCES users(id), seller_id INTEGER NOT NULL REFERENCES users(id),
@@ -45,6 +63,21 @@ CREATE TABLE IF NOT EXISTS orders(
   status TEXT NOT NULL DEFAULT 'confirmed' CHECK(status IN('confirmed','in_production','quality_check','shipped','delivered','cancelled')),
   created_at TIMESTAMPTZ DEFAULT now(), updated_at TIMESTAMPTZ DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS buy_pools(
+  id SERIAL PRIMARY KEY, product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  host_buyer_id INTEGER NOT NULL REFERENCES users(id), target_quantity INTEGER NOT NULL,
+  deadline TIMESTAMPTZ NOT NULL, status TEXT NOT NULL DEFAULT 'open' CHECK(status IN('open','filled','expired','cancelled')),
+  created_at TIMESTAMPTZ DEFAULT now(), filled_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS pool_members(
+  id SERIAL PRIMARY KEY, pool_id INTEGER NOT NULL REFERENCES buy_pools(id) ON DELETE CASCADE,
+  buyer_id INTEGER NOT NULL REFERENCES users(id), quantity INTEGER NOT NULL,
+  allocation TEXT NOT NULL DEFAULT '', order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+  joined_at TIMESTAMPTZ DEFAULT now(), UNIQUE(pool_id,buyer_id)
+);
+CREATE INDEX IF NOT EXISTS idx_buy_pools_open ON buy_pools(status,deadline);
+CREATE INDEX IF NOT EXISTS idx_pool_members_buyer ON pool_members(buyer_id);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS pool_id INTEGER REFERENCES buy_pools(id) ON DELETE SET NULL;
 CREATE TABLE IF NOT EXISTS notifications(
   id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   text TEXT NOT NULL, link TEXT DEFAULT '', read INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT now()
@@ -117,6 +150,8 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_ref TEXT DEFAULT '';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payout_status TEXT NOT NULL DEFAULT 'pending';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_no TEXT DEFAULT '';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS admin_notes TEXT DEFAULT '';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_terms TEXT NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS specifications TEXT NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_notes TEXT DEFAULT '';
 
 -- Authentication hardening: session revocation, lockout, audit trail

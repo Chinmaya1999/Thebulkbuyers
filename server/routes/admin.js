@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const { requireRole, notify } = require('../auth');
 const { str, int, num, slugify, isEmail, GSTIN_RE } = require('../util');
 const { fields, createProduct, updateProduct } = require('../products');
-const { acceptQuote, quoteForAccept } = require('../workflow');
+const { acceptQuote, quoteForAccept, saveQuoteOffer } = require('../workflow');
 const { SITE_DEFAULTS, getSite, saveSite } = require('../site');
 const bad = (m, status = 400) => Object.assign(new Error(m), { status });
 router.use(requireRole('admin'));
@@ -183,15 +183,9 @@ router.post('/rfqs/:id/quotes', async (req, res) => {
   if (!rfq) return res.status(404).json({ error: 'RFQ is no longer open' });
   const seller = await q.get("SELECT id,company,name FROM users WHERE id=? AND role IN ('seller','admin')", int(req.body?.seller_id));
   if (!seller) return res.status(400).json({ error: 'Choose a supplier' });
-  const price = num(req.body?.price), lead = int(req.body?.lead_days, 30);
-  if (price <= 0) return res.status(400).json({ error: 'Enter a price per piece' });
-  if (lead < 1 || lead > 365) return res.status(400).json({ error: 'Lead time must be 1–365 days' });
-  const ex = await q.get('SELECT id,status FROM quotes WHERE rfq_id=? AND seller_id=?', rfq.id, seller.id);
-  if (ex && ex.status !== 'pending') return res.status(400).json({ error: 'That supplier’s quote is locked' });
-  if (ex) await q.run('UPDATE quotes SET price=?,lead_days=?,notes=? WHERE id=?', price, lead, str(req.body?.notes, 1000), ex.id);
-  else await q.run('INSERT INTO quotes(rfq_id,seller_id,price,lead_days,notes) VALUES(?,?,?,?,?)', rfq.id, seller.id, price, lead, str(req.body?.notes, 1000));
-  await notify(rfq.buyer_id, `New quote on "${rfq.title}": $${price}/pc`, '#quotations');
-  res.status(ex ? 200 : 201).json({ ok: true });
+  const saved = await saveQuoteOffer(rfq.id, seller.id, req.user.id, req.body || {});
+  await notify(rfq.buyer_id, `${saved.created ? 'New quote' : 'Updated quote'} on "${rfq.title}": $${saved.price}/pc`, '#quotations');
+  res.status(saved.created ? 201 : 200).json({ ok: true, quoteId: saved.id });
 });
 router.delete('/quotes/:id', async (req, res) => {
   const r = await q.run("DELETE FROM quotes WHERE id=? AND status='pending'", int(req.params.id));

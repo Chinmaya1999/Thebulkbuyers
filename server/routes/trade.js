@@ -4,7 +4,7 @@ const { q, getSetting } = require('../db');
 const { requireAuth, requireRole, optionalAuth, notify, notifyAdmins } = require('../auth');
 const { str, num, int, GSTIN_RE } = require('../util');
 const { priceCart, r2 } = require('../pricing');
-const { acceptQuote, quoteForAccept } = require('../workflow');
+const { acceptQuote, quoteForAccept, counterQuote } = require('../workflow');
 
 const ORDER_FLOW = ['confirmed', 'in_production', 'quality_check', 'shipped', 'delivered'];
 const inr = n => Number(n).toLocaleString('en-US');
@@ -41,6 +41,28 @@ router.get('/rfqs/:id', requireRole('buyer', 'admin'), async (req, res) => {
   if (!rfq || (req.user.role === 'buyer' && rfq.buyer_id !== req.user.id)) return res.status(404).json({ error: 'RFQ not found' });
   const quotes = await q.all('SELECT qt.*, s.company seller_company, s.name seller_name FROM quotes qt JOIN users s ON s.id=qt.seller_id WHERE qt.rfq_id=? ORDER BY qt.price', rfq.id);
   res.json({ rfq, quotes });
+});
+
+router.get('/quotes/:id/negotiation', requireRole('buyer', 'seller', 'admin'), async (req, res) => {
+  const quote = await q.get(`SELECT qt.*, r.buyer_id, r.title rfq_title, r.quantity rfq_quantity, r.status rfq_status,
+      s.name seller_name, s.company seller_company
+    FROM quotes qt JOIN rfqs r ON r.id=qt.rfq_id JOIN users s ON s.id=qt.seller_id WHERE qt.id=?`, int(req.params.id));
+  if (!quote || (req.user.role === 'buyer' && quote.buyer_id !== req.user.id) ||
+      (req.user.role === 'seller' && quote.seller_id !== req.user.id)) {
+    return res.status(404).json({ error: 'Quote not found' });
+  }
+  const offers = await q.all(`SELECT o.id,o.actor_id,o.price,o.quantity,o.lead_days,o.payment_terms,o.specifications,o.message,o.created_at,
+      u.name actor_name,u.company actor_company,u.role actor_role
+    FROM quote_offers o LEFT JOIN users u ON u.id=o.actor_id WHERE o.quote_id=? ORDER BY o.id`, quote.id);
+  res.json({ quote, offers });
+});
+
+router.post('/quotes/:id/counteroffer', requireRole('buyer', 'seller', 'admin'), async (req, res) => {
+  if (req.user.role === 'admin') return res.status(403).json({ error: 'Only the buyer and supplier can negotiate this quote' });
+  const result = await counterQuote(int(req.params.id), req.user, req.body || {});
+  const otherId = req.user.role === 'buyer' ? result.seller_id : result.buyer_id;
+  await notify(otherId, `Counteroffer on "${result.title}": $${result.price}/pc`, req.user.role === 'buyer' ? '#rfqs' : '#quotations');
+  res.status(201).json({ ok: true });
 });
 
 router.put('/rfqs/:id/close', requireRole('buyer'), async (req, res) => {

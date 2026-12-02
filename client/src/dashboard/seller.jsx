@@ -4,6 +4,7 @@ import { useAsync } from '../hooks.js';
 import { colorName, compact, dt, img, mon, money, num } from '../lib.js';
 import { Banner, Bars, Empty, Fail, Greet, HBars, Kpi, Loading, Modal, Pill, Table, useAct } from './ui.jsx';
 import ProductForm from './ProductForm.jsx';
+import NegotiationModal from './Negotiation.jsx';
 
 const View = ({ r, children }) => r.loading && !r.data ? <Loading /> : r.error ? <Fail error={r.error} /> : children(r.data);
 const first = u => (u.company || u.name).split(' ')[0];
@@ -47,6 +48,8 @@ function OrderModal({ o, onClose, onSaved }) {
   const step = NEXT[o.status];
   return <Modal title={`Order #${o.id}`} onClose={onClose}>
     <p><b style={{ fontFamily: 'var(--serif)', fontSize: 22 }}>{o.title}</b><br /><span className="mute">{o.buyer_company || o.buyer_name} · {o.destination || 'No destination'} · {dt(o.created_at)}</span></p>
+    {o.payment_terms && <p className="mute">Agreed payment terms: {o.payment_terms}</p>}
+    {o.specifications && <p className="mute">Agreed specifications: {o.specifications}</p>}
     <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '12px 0' }}><span><b>{num(o.quantity)}</b> pcs × {money(o.unit_price)}</span><span>Value <b>{money(o.total)}</b></span><span>Platform fee <b>{money(o.commission)}</b></span><span>Your earnings <b>{money(o.total - o.commission)}</b></span><Pill s={o.status} /></div>
     {o.lines?.length > 0 && <div className="tblwrap" style={{ marginBottom: 14 }}><table className="tbl" style={{ minWidth: 0 }}><thead><tr><th>Colour</th><th>Size</th><th>Qty</th></tr></thead><tbody>{o.lines.map((l, i) => <tr key={i}><td>{l.color ? colorName(l.color) : '—'}</td><td>{l.size || '—'}</td><td>{l.qty}</td></tr>)}</tbody></table></div>}
     {o.status !== 'cancelled' && o.status !== 'delivered' && <div className="form"><label>Tracking / LR number<input value={trk} onChange={e => setTrk(e.target.value)} maxLength={80} placeholder="Courier or transport tracking no." /></label>
@@ -73,20 +76,23 @@ function QuoteModal({ x, onClose, onSaved }) {
   return <Modal title={x.title} onClose={onClose}>
     <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 10 }}><span><b>{num(x.quantity)}</b> pcs</span>{x.target_price > 0 && <span>Target <b>{money(x.target_price)}</b>/pc</span>}{x.destination && <span>To <b>{x.destination}</b></span>}{x.needed_by && <span>Needed by <b>{x.needed_by}</b></span>}</div>
     {x.notes && <p className="muted">“{x.notes}”</p>}
-    <form className="form" onSubmit={submit}><div className="row2"><label>Your price ($/pc)<input name="price" type="number" min="1" step="any" required defaultValue={x.quote_price || ''} /></label><label>Lead time (days)<input name="lead_days" type="number" min="1" max="365" required defaultValue={x.quote_lead || 30} /></label></div>
-      <label>Notes<textarea name="notes" rows="3" maxLength={1000} defaultValue={x.quote_notes || ''} /></label><div className="form-err" role="alert">{err}</div>
+    <form className="form" onSubmit={submit}><div className="row3"><label>Your price ($/pc)<input name="price" type="number" min="1" step="any" required defaultValue={x.quote_price || ''} /></label><label>Quantity<input name="quantity" type="number" min="1" max="10000000" required defaultValue={x.quote_quantity || x.quantity} /></label><label>Lead time (days)<input name="lead_days" type="number" min="1" max="365" required defaultValue={x.quote_lead || 30} /></label></div>
+      <label>Payment terms<input name="payment_terms" maxLength="500" defaultValue={x.quote_payment_terms || ''} placeholder="e.g. 30% advance, balance before dispatch" /></label>
+      <label>Specifications<textarea name="specifications" rows="3" maxLength="2000" defaultValue={x.quote_specifications || ''} placeholder="Fabric, GSM, colours, packaging…" /></label>
+      <label>Notes / offer message<textarea name="notes" rows="2" maxLength={1000} defaultValue={x.quote_notes || ''} /></label><div className="form-err" role="alert">{err}</div>
       <button className="btn btn-primary" type="submit">{x.quote_id ? 'Update quote' : 'Send quote'}</button></form></Modal>;
 }
 
 export function SellerRfqs({ user }) {
-  const r = useAsync(() => api('/seller/rfqs')), [open, setOpen] = useState(null);
+  const r = useAsync(() => api('/seller/rfqs')), [open, setOpen] = useState(null), [negotiating, setNegotiating] = useState(null);
   return <View r={r}>{rs => <>
     <Greet name={first(user)} sub="Buyer requests for quotation — send your best price and lead time." />
     <Table cols={['Request', 'Qty', 'Target', 'Needed by', 'Your quote', '']} count={rs.length} empty="No open requests right now.">{rs.map(x => <tr key={x.id}>
       <td><b>{x.title}</b><br /><span className="mute">{dt(x.created_at)} · {x.destination || '—'}</span></td><td>{num(x.quantity)}</td><td>{x.target_price > 0 ? money(x.target_price) : '—'}</td><td>{x.needed_by || '—'}</td>
       <td>{x.quote_id ? <><b>{money(x.quote_price)}</b> · {x.quote_lead}d <Pill s={x.quote_status} /></> : <span className="mute">Not quoted</span>}</td>
-      <td>{(!x.quote_id || x.quote_status === 'pending') && <button className="b p" onClick={() => setOpen(x)}>{x.quote_id ? 'Revise' : 'Quote'}</button>}</td></tr>)}</Table>
-    {open && <QuoteModal x={open} onClose={() => setOpen(null)} onSaved={r.reload} />}</>}</View>;
+      <td><div className="act">{(!x.quote_id || x.quote_status === 'pending') && <button className="b p" onClick={() => setOpen(x)}>{x.quote_id ? 'Revise' : 'Quote'}</button>}{x.quote_id && <button className="b" onClick={() => setNegotiating(x.quote_id)}>Negotiation</button>}</div></td></tr>)}</Table>
+    {open && <QuoteModal x={open} onClose={() => setOpen(null)} onSaved={r.reload} />}
+    {negotiating && <NegotiationModal quoteId={negotiating} role="seller" onClose={() => setNegotiating(null)} onUpdated={r.reload} />}</>}</View>;
 }
 
 /* ---------- payouts ---------- */

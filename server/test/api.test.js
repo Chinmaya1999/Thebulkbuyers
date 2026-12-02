@@ -63,6 +63,105 @@ test('RFQ → admin quote → buyer accepts → admin fulfils → delivery', asy
   assert.equal((await ad('DELETE', `/admin/orders/${oid}`)).status, 200);
 });
 
+test('quote negotiation records counteroffers and creates an order from accepted terms', async () => {
+  const b = await buyer(), ad = await admin(), email = `negotiator${Date.now()}@test.com`;
+  const supplierResult = await ad('POST', '/admin/users', { name: 'Negotiation Supplier', email, role: 'seller', status: 'active', password: 'Passw0rd1' });
+  assert.equal(supplierResult.status, 201);
+  const supplier = await client(email, 'Passw0rd1');
+  const otherEmail = `other-supplier${Date.now()}@test.com`;
+  const otherResult = await ad('POST', '/admin/users', { name: 'Other Supplier', email: otherEmail, role: 'seller', status: 'active', password: 'Passw0rd1' });
+  assert.equal(otherResult.status, 201);
+  const otherSupplier = await client(otherEmail, 'Passw0rd1');
+  const rfq = await b('POST', '/rfqs', { title: 'Negotiation test tees', quantity: 900, destination: 'London' });
+  assert.equal(rfq.status, 201);
+  const posted = await ad('POST', `/admin/rfqs/${rfq.data.id}/quotes`, {
+    seller_id: supplierResult.data.id, price: 100, quantity: 900, lead_days: 20,
+    payment_terms: '30% advance, balance before dispatch', specifications: '220 GSM cotton jersey', message: 'Initial offer'
+  });
+  assert.equal(posted.status, 201);
+  const quoteId = posted.data.quoteId;
+  assert.ok(quoteId);
+  assert.equal((await ad('POST', `/quotes/${quoteId}/counteroffer`, { message: 'Not allowed' })).status, 403);
+  const unrelated = await client();
+  assert.equal((await unrelated('POST', '/auth/register', { name: 'Other Buyer', email: `other${Date.now()}@test.com`, password: 'Passw0rd1' })).status, 201);
+  assert.equal((await unrelated('GET', `/quotes/${quoteId}/negotiation`)).status, 404);
+  assert.equal((await otherSupplier('GET', `/quotes/${quoteId}/negotiation`)).status, 404);
+  assert.equal((await supplier('GET', `/quotes/${quoteId}/negotiation`)).data.offers.length, 1);
+  assert.equal((await b('POST', `/quotes/${quoteId}/counteroffer`, { quantity: 0, message: 'Invalid quantity' })).status, 400);
+  assert.equal((await b('POST', `/quotes/${quoteId}/counteroffer`, {
+    price: 95, quantity: 800, lead_days: 25, payment_terms: '20% advance, balance on inspection',
+    specifications: '220 GSM combed cotton, custom labels', message: 'Can you meet our target?'
+  })).status, 201);
+  assert.equal((await supplier('POST', `/quotes/${quoteId}/counteroffer`, {
+    price: 92, quantity: 850, lead_days: 22, payment_terms: '25% advance, balance before dispatch',
+    specifications: '220 GSM combed cotton, custom labels', message: 'Final price at this volume'
+  })).status, 201);
+  const thread = (await b('GET', `/quotes/${quoteId}/negotiation`)).data;
+  assert.equal(thread.offers.length, 3);
+  assert.deepEqual(thread.offers.map(x => x.price), [100, 95, 92]);
+  assert.equal(thread.quote.quantity, 850);
+  const accepted = await b('POST', `/quotes/${quoteId}/accept`);
+  assert.equal(accepted.status, 200);
+  const order = (await b('GET', '/orders')).data.find(x => x.id === accepted.data.orderId);
+  assert.equal(order.quantity, 850);
+  assert.equal(order.unit_price, 92);
+  assert.equal(order.total, 92 * 850);
+  assert.equal(order.payment_terms, '25% advance, balance before dispatch');
+  assert.equal(order.specifications, '220 GSM combed cotton, custom labels');
+  assert.equal((await b('POST', `/quotes/${quoteId}/counteroffer`, { message: 'Too late' })).status, 400);
+  await ad('DELETE', `/admin/orders/${accepted.data.orderId}`);
+  await ad('DELETE', `/admin/rfqs/${rfq.data.id}`);
+  await ad('DELETE', `/admin/users/${supplierResult.data.id}`);
+  await ad('DELETE', `/admin/users/${otherResult.data.id}`);
+});
+
+test('MOQ pool combines buyer allocations and creates separate orders when factory MOQ is met', async () => {
+  const ad = await admin(), sellerId = (await ad('GET', '/admin/users')).data.find(u => u.role === 'seller').id;
+  const stamp = Date.now(), password = 'PoolTest123';
+  const firstUser = await ad('POST', '/admin/users', { name: 'Pool Buyer One', email: `pool-one-${stamp}@test.com`, role: 'buyer', status: 'active', password });
+  const secondUser = await ad('POST', '/admin/users', { name: 'Pool Buyer Two', email: `pool-two-${stamp}@test.com`, role: 'buyer', status: 'active', password });
+  assert.equal(firstUser.status, 201); assert.equal(secondUser.status, 201);
+  const firstBuyer = await client(`pool-one-${stamp}@test.com`, password), secondBuyer = await client(`pool-two-${stamp}@test.com`, password);
+  const product = await ad('POST', '/admin/products', {
+    name: `MOQ Pool Test ${stamp}`, category: 'mens', subcategory: 'mens-hoodies', seller_id: sellerId,
+    moq: 120, price_min: 80, price_max: 100, stock_qty: 0, status: 'approved'
+  });
+  assert.equal(product.status, 201);
+  const detail = (await ad('GET', `/admin/products/${product.data.id}`)).data;
+  const started = await firstBuyer('POST', '/pools', { product_id: product.data.id, deadline_days: 7 });
+  assert.equal(started.status, 201);
+  assert.equal((await secondBuyer('POST', '/pools', { product_id: product.data.id, deadline_days: 7 })).status, 409);
+  const listed = await firstBuyer('GET', `/pools?product=${detail.slug}`);
+  assert.equal(listed.status, 200);
+  const pool = listed.data[0];
+  assert.ok(pool, `created pool not listed for slug ${detail.slug}: ${JSON.stringify(listed.data)}`);
+  assert.equal(pool.target_quantity, 120);
+  assert.equal((await firstBuyer('POST', `/pools/${started.data.id}/join`, {
+    quantity: 50, allocation: 'Black M ×30, Black L ×20'
+  })).data.filled, false);
+  assert.equal((await secondBuyer('POST', `/pools/${started.data.id}/join`, { quantity: 71 })).status, 400, 'cannot overfill target');
+  const filled = await secondBuyer('POST', `/pools/${started.data.id}/join`, {
+    quantity: 70, allocation: 'Navy M ×40, Navy L ×30'
+  });
+  assert.equal(filled.status, 201); assert.equal(filled.data.filled, true);
+  const oneOrder = (await firstBuyer('GET', '/orders')).data.find(o => o.pool_id === started.data.id);
+  const twoOrder = (await secondBuyer('GET', '/orders')).data.find(o => o.pool_id === started.data.id);
+  assert.ok(oneOrder && twoOrder);
+  assert.notEqual(oneOrder.id, twoOrder.id);
+  assert.equal(oneOrder.quantity, 50); assert.equal(twoOrder.quantity, 70);
+  assert.equal(oneOrder.total + twoOrder.total, oneOrder.unit_price * 120);
+  assert.equal(oneOrder.unit_price, twoOrder.unit_price);
+  assert.equal(oneOrder.pool_id, started.data.id);
+  assert.match(oneOrder.details, /Black M ×30/);
+  assert.equal((await firstBuyer('GET', '/pools/mine')).data[0].order_id, oneOrder.id);
+  assert.equal((await firstBuyer('GET', `/pools?product=${detail.slug}`)).data.length, 0, 'filled pool leaves open pools');
+  await ad('DELETE', `/admin/orders/${oneOrder.id}`);
+  await ad('DELETE', `/admin/orders/${twoOrder.id}`);
+  await ad('DELETE', `/admin/products/${product.data.id}`);
+  await ad('DELETE', `/admin/users/${firstUser.data.id}`);
+  await ad('DELETE', `/admin/users/${secondUser.data.id}`);
+});
+
 test('admin manages users, orders and website content', async () => {
   const ad = await admin(), c = await client();
   const email = `t${Date.now()}@test.com`;

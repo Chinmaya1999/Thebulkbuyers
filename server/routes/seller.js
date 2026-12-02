@@ -4,6 +4,7 @@ const { q, getSetting } = require('../db');
 const { requireRole, notify, notifyAdmins } = require('../auth');
 const { str, num, int } = require('../util');
 const { fields, createProduct, updateProduct } = require('../products');
+const { saveQuoteOffer } = require('../workflow');
 
 router.use(requireRole('seller'));
 router.post('/upload', require('../upload'));
@@ -59,7 +60,7 @@ router.delete('/products/:id', async (req, res) => {
 /* ---------- orders to fulfil ---------- */
 const STEPS = ['confirmed', 'in_production', 'quality_check', 'shipped'];
 router.get('/orders', async (req, res) => {
-  res.json(await q.all(`SELECT o.id,o.title,o.quantity,o.unit_price,o.total,o.commission,o.status,o.payout_status,o.tracking_no,o.destination,o.channel,o.lines,o.created_at,o.updated_at,
+  res.json(await q.all(`SELECT o.id,o.title,o.quantity,o.unit_price,o.total,o.commission,o.status,o.payout_status,o.tracking_no,o.destination,o.channel,o.lines,o.payment_terms,o.specifications,o.created_at,o.updated_at,
       b.company buyer_company, b.name buyer_name
     FROM orders o JOIN users b ON b.id=o.buyer_id WHERE o.seller_id=? ORDER BY o.id DESC LIMIT 500`, req.user.id));
 });
@@ -82,7 +83,8 @@ router.put('/orders/:id/status', async (req, res) => {
 /* ---------- quotation requests ---------- */
 router.get('/rfqs', async (req, res) => {
   res.json(await q.all(`SELECT r.id,r.title,r.category,r.quantity,r.target_price,r.destination,r.needed_by,r.notes,r.created_at,
-      x.id quote_id, x.price quote_price, x.lead_days quote_lead, x.notes quote_notes, x.status quote_status
+      x.id quote_id, x.price quote_price, x.quantity quote_quantity, x.lead_days quote_lead,
+      x.payment_terms quote_payment_terms, x.specifications quote_specifications, x.notes quote_notes, x.status quote_status
     FROM rfqs r LEFT JOIN quotes x ON x.rfq_id=r.id AND x.seller_id=?
     WHERE r.status='open' OR x.id IS NOT NULL ORDER BY (x.id IS NULL) DESC, r.id DESC LIMIT 200`, req.user.id));
 });
@@ -90,15 +92,9 @@ router.post('/rfqs/:id/quote', async (req, res) => {
   if (req.user.status !== 'active') return res.status(403).json({ error: 'Your account is awaiting approval — you can quote once it is active.' });
   const rfq = await q.get("SELECT * FROM rfqs WHERE id=? AND status='open'", int(req.params.id));
   if (!rfq) return res.status(404).json({ error: 'This request is no longer open' });
-  const price = num(req.body?.price), lead = int(req.body?.lead_days, 30);
-  if (price <= 0) return res.status(400).json({ error: 'Enter a price per piece' });
-  if (lead < 1 || lead > 365) return res.status(400).json({ error: 'Lead time must be 1–365 days' });
-  const ex = await q.get('SELECT id,status FROM quotes WHERE rfq_id=? AND seller_id=?', rfq.id, req.user.id);
-  if (ex && ex.status !== 'pending') return res.status(400).json({ error: 'Your quote is locked' });
-  if (ex) await q.run('UPDATE quotes SET price=?,lead_days=?,notes=? WHERE id=?', price, lead, str(req.body?.notes, 1000), ex.id);
-  else await q.run('INSERT INTO quotes(rfq_id,seller_id,price,lead_days,notes) VALUES(?,?,?,?,?)', rfq.id, req.user.id, price, lead, str(req.body?.notes, 1000));
-  await notify(rfq.buyer_id, `New quote on "${rfq.title}": $${price}/pc`, '#quotations');
-  res.status(ex ? 200 : 201).json({ ok: true });
+  const saved = await saveQuoteOffer(rfq.id, req.user.id, req.user.id, req.body || {});
+  await notify(rfq.buyer_id, `${saved.created ? 'New quote' : 'Updated quote'} on "${rfq.title}": $${saved.price}/pc`, '#quotations');
+  res.status(saved.created ? 201 : 200).json({ ok: true, quoteId: saved.id });
 });
 
 /* ---------- payouts ---------- */

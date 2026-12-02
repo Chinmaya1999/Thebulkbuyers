@@ -6,6 +6,7 @@ import { refreshSite } from '../site.js';
 import { img, money, compact, dt, mon, num } from '../lib.js';
 import { Bars, Donut, HBars, Greet, Kpi, Pill, Table, Empty, Loading, Fail, Banner, Modal, useAct } from './ui.jsx';
 import { Link } from 'react-router-dom';
+import NegotiationModal from './Negotiation.jsx';
 
 const View = ({ r, children }) => r.loading && !r.data ? <Loading /> : r.error ? <Fail error={r.error} /> : children(r.data);
 
@@ -95,7 +96,7 @@ export function AdminProducts({ user }) {
 export function RfqModal({ id, role, onClose, onAccepted }) {
   const r = useAsync(() => api('/rfqs/' + id)), act = useAct(r.reload), admin = role === 'admin';
   const users = useAsync(() => admin ? api('/admin/users') : Promise.resolve([]), [admin]);
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(''), [negotiating, setNegotiating] = useState(null);
   const addQuote = async e => { e.preventDefault(); setErr(''); try { await api('/admin/rfqs/' + id + '/quotes', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); e.target.reset(); r.reload(); } catch (er) { setErr(er.message); } };
   return <Modal title={r.data?.rfq.title || 'RFQ'} onClose={onClose}>{!r.data ? <p className="muted">Loading…</p> : (() => { const { rfq, quotes } = r.data, can = (role === 'buyer' || admin) && rfq.status === 'open', suppliers = (users.data || []).filter(u => u.role === 'seller' || u.role === 'admin'); return <>
     <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 16, fontSize: 14 }}>{admin && <span>Buyer <b>{rfq.buyer_company || rfq.buyer_name}</b></span>}<span><b>{num(rfq.quantity)}</b> pcs</span><span>Target <b>{rfq.target_price ? money(rfq.target_price) : 'open'}</b></span><span>To <b>{rfq.destination || '—'}</b></span><Pill s={rfq.status} /></div>
@@ -103,16 +104,23 @@ export function RfqModal({ id, role, onClose, onAccepted }) {
     <h4 style={{ marginBottom: 10 }}>Quotes ({quotes.length})</h4>
     {quotes.length ? <div className="cards-list">{quotes.map((q, i) => <div className="ocard" key={q.id}>
       <div className="hd"><div><h4>{q.seller_company || q.seller_name} {i === 0 && quotes.length > 1 && <span className="pill ok">Lowest</span>}</h4><div className="muted">{q.notes || 'No notes'}</div></div><Pill s={q.status} /></div>
-      <div className="meta"><span><b>{money(q.price)}</b> / pc</span><span>Total <b>{money(q.price * rfq.quantity)}</b></span><span>Lead <b>{q.lead_days} days</b></span></div>
+      <div className="meta"><span><b>{money(q.price)}</b> / pc</span><span>Total <b>{money(q.price * (q.quantity || rfq.quantity))}</b></span><span>Qty <b>{num(q.quantity || rfq.quantity)}</b></span><span>Lead <b>{q.lead_days} days</b></span></div>
+      {q.payment_terms && <p className="muted">Payment: {q.payment_terms}</p>}
+      {q.specifications && <p className="muted">Specifications: {q.specifications}</p>}
+      <div className="foot"><button className="b" onClick={() => setNegotiating(q.id)}>Negotiation history</button>
       {can && q.status === 'pending' && <div className="foot"><button className="b p" onClick={async () => confirm('Accept this quote and create the order?') && await act(async () => { await api(admin ? '/admin/quotes/' + q.id + '/accept' : '/quotes/' + q.id + '/accept', { method: 'POST' }); onAccepted?.(); }, 'Order created 🎉')}>{admin ? 'Accept for buyer' : 'Accept'} &amp; create order</button>
-        {admin && <button className="b d" onClick={() => act(() => api('/admin/quotes/' + q.id, { method: 'DELETE' }), 'Quote removed')}>Remove</button>}</div>}</div>)}</div>
+        {admin && <button className="b d" onClick={() => act(() => api('/admin/quotes/' + q.id, { method: 'DELETE' }), 'Quote removed')}>Remove</button>}</div>}</div></div>)}</div>
       : <p className="muted">No quotes yet.</p>}
     {admin && rfq.status === 'open' && <form className="form" style={{ marginTop: 22 }} onSubmit={addQuote}><h4>Add a supplier quote</h4>
       <div className="row2"><Field label="Supplier"><select name="seller_id" required><option value="">Select…</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.company || s.name}{s.role === 'admin' ? ' (own stock)' : ''}</option>)}</select></Field>
         <Field label="Price / pc ($)"><input name="price" type="number" min="1" step="any" required /></Field></div>
       <div className="row2"><Field label="Lead time (days)"><input name="lead_days" type="number" min="1" max="365" defaultValue="30" required /></Field><Field label="Notes"><input name="notes" maxLength={1000} /></Field></div>
+      <div className="row2"><Field label="Offered quantity"><input name="quantity" type="number" min="1" max="10000000" defaultValue={rfq.quantity} required /></Field><Field label="Payment terms"><input name="payment_terms" maxLength={500} placeholder="e.g. 30% advance, balance before dispatch" /></Field></div>
+      <Field label="Specifications"><textarea name="specifications" rows="2" maxLength={2000} placeholder="Agreed fabric, GSM, colours, packaging…" /></Field>
+      <Field label="Offer message"><input name="message" maxLength={1000} placeholder="Initial quotation" /></Field>
       <div className="form-err" role="alert">{err}</div><button className="btn btn-primary btn-sm" type="submit">Add quote</button></form>}
-    {admin && rfq.status !== 'accepted' && <div className="foot" style={{ marginTop: 18, display: 'flex', gap: 8 }}><button className="b" onClick={() => act(() => api('/admin/rfqs/' + id, { method: 'PUT', body: { status: rfq.status === 'open' ? 'closed' : 'open' } }), 'RFQ updated')}>{rfq.status === 'open' ? 'Close RFQ' : 'Reopen RFQ'}</button></div>}</>; })()}</Modal>;
+    {admin && rfq.status !== 'accepted' && <div className="foot" style={{ marginTop: 18, display: 'flex', gap: 8 }}><button className="b" onClick={() => act(() => api('/admin/rfqs/' + id, { method: 'PUT', body: { status: rfq.status === 'open' ? 'closed' : 'open' } }), 'RFQ updated')}>{rfq.status === 'open' ? 'Close RFQ' : 'Reopen RFQ'}</button></div>}
+    {negotiating && <NegotiationModal quoteId={negotiating} role={role} onClose={() => setNegotiating(null)} onUpdated={r.reload} />}</>; })()}</Modal>;
 }
 
 function NewRfq({ onClose, onSaved }) {

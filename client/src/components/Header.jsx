@@ -77,6 +77,7 @@ function CatNav({ nodes, cats }) {
       {items.map(({ label, cat }) => <li key={cat.id} className={open === cat.id ? 'open' : ''} onMouseEnter={() => enter(cat.id)}>
         <Link to={'/shop?cat=' + cat.id} aria-haspopup="true" aria-expanded={open === cat.id} onFocus={() => setOpen(cat.id)}>{label}</Link></li>)}
       <li onMouseEnter={() => { clearTimeout(t.current); setOpen(null); }}><Link to="/shop?sort=deal" className="deal">Wholesale Deals</Link></li>
+      <li onMouseEnter={() => { clearTimeout(t.current); setOpen(null); }}><Link to="/pools">MOQ Pools</Link></li>
     </ul></div>
     <AnimatePresence>{cur && <div onMouseEnter={() => clearTimeout(t.current)}><Mega key={cur.id} cat={cur} nodes={nodes} onClose={() => setOpen(null)} /></div>}</AnimatePresence>
   </nav>;
@@ -93,6 +94,7 @@ export function MobileMenu({ open, onClose, nodes, cats }) {
         return <div className="acc-item" key={id}><button onClick={() => setAcc(acc === id ? null : id)} aria-expanded={acc === id}>{label}<Ic.Down style={{ width: 16, transform: acc === id ? 'rotate(180deg)' : '', transition: '.3s' }} /></button>
           {acc === id && <div className="sub"><Link to={'/shop?cat=' + id} onClick={onClose} style={{ fontWeight: 600 }}>Shop all {label}</Link>{types.map(t => <Link key={t.id} to={`/shop?cat=${id}&sub=${t.id}`} onClick={onClose}>{t.name}</Link>)}<Link to={'/categories#' + id} onClick={onClose} className="link" style={{ justifySelf: 'start' }}>All types</Link></div>}</div>; })}
       <div className="acc-item"><Link to="/shop?sort=deal" onClick={onClose} style={{ display: 'block', padding: '18px 24px', font: '500 13px var(--sans)', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--accent)' }}>Wholesale Deals</Link></div>
+      <div className="acc-item"><Link to="/pools" onClick={onClose} style={{ display: 'block', padding: '18px 24px', font: '500 13px var(--sans)', letterSpacing: '.14em', textTransform: 'uppercase' }}>MOQ Pools</Link></div>
       <div style={{ padding: 24, display: 'grid', gap: 12 }}>{user ? <Link className="btn block" to="/dashboard" onClick={onClose}>My account</Link> : <><Link className="btn block" to="/login" onClick={onClose}>Sign in</Link><Link className="btn ghost block" to="/register?role=buyer" onClick={onClose}>Create business account</Link></>}
         <Link to="/contact" onClick={onClose} className="link" style={{ justifySelf: 'start' }}>Contact &amp; quotations</Link></div>
     </m.aside></>}</AnimatePresence>;
