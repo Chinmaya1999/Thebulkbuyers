@@ -72,6 +72,7 @@ Express serves the API **and** the built React app from one process. Product pho
 - **Render**: `render.yaml` provisions the web service + Postgres.
 - **Railway / Fly / any Docker host**: use the `Dockerfile` and set `DATABASE_URL` (+ `DATABASE_SSL=true` if your provider requires it).
 - Serve over HTTPS (auth cookies are `Secure` in production). `SEED_DEMO` stays `false`.
+- **Optional live QA logins (Render):** keep `SEED_DEMO=false`. In the Render environment, set unique `LIVE_QA_BUYER_EMAIL` / `LIVE_QA_BUYER_PASSWORD`, `LIVE_QA_SELLER_EMAIL` / `LIVE_QA_SELLER_PASSWORD`, and `LIVE_QA_AGENT_EMAIL` / `LIVE_QA_AGENT_PASSWORD` values, then set `SEED_LIVE_QA_USERS=true` and deploy. Passwords must be distinct, at least 20 characters, and include uppercase/lowercase letters, numbers, and symbols; keep them in Render secrets, never in source control. Startup creates these three QA users as active only when absent; it does not create an additional admin or demo catalogue/orders and does not change existing users. Use the existing live admin account for admin testing. To change an existing QA password, use Dashboard → Users → Reset password.
 - **EC2 (live)**: pushing to `main` deploys `deploy/docker-compose.prod.yml`. Caddy (`deploy/Caddyfile`) serves https://thebulkbuyers.com and https://api.thebulkbuyers.com (API only) with auto-renewing certificates. The server needs ports 80 and 443 open.
 
 ## Security

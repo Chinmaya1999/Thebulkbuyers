@@ -7,6 +7,7 @@ const { q, migrate } = require('../db');
 const taxonomy = require('./taxonomy');
 const demo = require('./demo-catalogue');
 const seedUntold = require('./untold');
+const { seedLiveQaUsers } = require('./live-qa-users');
 const { parseSizes } = require('../util');
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -229,6 +230,9 @@ async function seedDemo(cat) {
 async function run() {
   await migrate();
   await seedCore();
+  for (const account of await seedLiveQaUsers(q)) {
+    console.log(`  ► Live QA ${account.role} account ${account.created ? 'created' : 'already exists'}: ${account.email}`);
+  }
   const demo = process.env.SEED_DEMO ? process.env.SEED_DEMO === 'true' : process.env.NODE_ENV !== 'production';
   if (demo) await seedDemo(loadCatalogue());
   // Live-site catalogue update (loads once); development and CI databases stay unchanged.
