@@ -12,6 +12,7 @@ export const Arrow = I(<path d="M4 12h16M14 6l6 6-6 6" />);
 export const Grid = I(<><rect x="4" y="4" width="7" height="7" /><rect x="13" y="4" width="7" height="7" /><rect x="4" y="13" width="7" height="7" /><rect x="13" y="13" width="7" height="7" /></>);
 export const List = I(<path d="M4 6h16M4 12h16M4 18h16" />);
 export const Eye = I(<><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>);
+export const EyeOff = I(<><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A10.7 10.7 0 0112 5c6.4 0 10 7 10 7a15.7 15.7 0 01-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 004.1-.8" /></>);
 export const Home = I(<path d="M4 11l8-7 8 7v9H4v-9zM10 20v-6h4v6" />);
 export const Filter = I(<path d="M4 6h16M7 12h10M10 18h4" />);
 export const Layers = I(<><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></>);

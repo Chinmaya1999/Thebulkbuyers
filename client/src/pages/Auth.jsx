@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
+import { Eye, EyeOff } from '../components/icons.jsx';
 import { safeNext, unsplash } from '../lib.js';
 
 const Side = ({ title, text }) => <aside className="authimg"><img src={unsplash('photo-1539533018447-63fcce2678e3', 1600)} alt="" /><div className="cap"><h2 className="display h-lg" style={{ color: '#fff' }}>{title}</h2><p style={{ marginTop: 10, maxWidth: '38ch', opacity: .9 }}>{text}</p></div></aside>;
 
 export function Login() {
-  const [sp] = useSearchParams(), nav = useNavigate(), { user, refresh } = useAuth(), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+  const [sp] = useSearchParams(), nav = useNavigate(), { user, refresh } = useAuth(), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [passwordVisible, setPasswordVisible] = useState(false);
   if (user) return <Navigate to={safeNext(sp.get('next'))} replace />;
   const submit = async e => { e.preventDefault(); setBusy(true); setErr(''); try { await api('/auth/login', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) }); await refresh(); nav(safeNext(sp.get('next')), { replace: true }); } catch (er) { setErr(er.message); setBusy(false); } };
   return <div className="authwrap"><Side title="Welcome back" text="Reorder, track shipments and download GST invoices." />
     <div className="authmain"><div className="authbox"><p className="eyebrow">Business account</p><h1 className="display h-lg" style={{ margin: '10px 0 28px' }}>Sign in</h1>
-      <form className="form" onSubmit={submit}><label>Email<input name="email" type="email" required autoComplete="email" /></label><label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
+      <form className="form" onSubmit={submit}><label>Email<input name="email" type="email" required autoComplete="email" /></label><label>Password<div className="password-field"><input id="login-password" name="password" type={passwordVisible ? 'text' : 'password'} required autoComplete="current-password" /><button type="button" className="password-toggle" aria-label={passwordVisible ? 'Hide password' : 'Show password'} aria-pressed={passwordVisible} aria-controls="login-password" onClick={() => setPasswordVisible(visible => !visible)}>{passwordVisible ? <EyeOff /> : <Eye />}</button></div></label>
         <div className="form-err" role="alert">{err}</div><button className="btn block" disabled={busy}>Sign in</button></form>
       <p className="mute" style={{ marginTop: 22 }}>New to Bulk Buyers? <Link to={'/register' + (sp.get('next') ? '?next=' + encodeURIComponent(sp.get('next')) : '')} className="link">Create a business account</Link></p></div></div></div>;
 }
