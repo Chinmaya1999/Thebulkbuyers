@@ -63,6 +63,7 @@ jobs:
       - name: Run tests
         env:
           BASE: http://localhost:3000
+          DATABASE_URL: postgres://tbb:tbb@localhost:5432/bulkbuyers
           ADMIN_PASSWORD: Admin@12345
         run: npm test
       - name: Show API log on failure

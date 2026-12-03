@@ -3,6 +3,8 @@
 //   API_LIMIT=5000 LOGIN_LIMIT=500 REGISTER_LIMIT=500 node server/server.js     then     BASE=http://localhost:3000 node --test server/test/security.test.js
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
+require('dotenv').config();
+const { q, pool } = require('../db');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const ADMIN_PW = process.env.ADMIN_PASSWORD || 'Admin@12345';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -151,6 +153,14 @@ test('authn: lockout after repeated failures; admin reset unlocks and revokes se
   assert.equal((await u('GET', '/auth/me')).data.user, null, 'admin reset revokes sessions');
   assert.equal((await (await client())('POST', '/auth/login', { email: u.email, password: 'ResetPassw0rd3' })).status, 200, 'reset unlocks the account');
   assert.equal((await a('PUT', '/admin/users/999999/password', { password: 'ResetPassw0rd3' })).status, 404);
+});
+
+test('authn: failed login counts expire after 15 minutes without another failure', async () => {
+  const u = await newBuyer(), uid = (await u('GET', '/auth/me')).data.user.id, c = await client();
+  await q.run("UPDATE users SET failed_logins=4, last_failed_login_at=now()-interval '16 minutes', locked_until=NULL WHERE id=?", uid);
+  assert.equal((await c('POST', '/auth/login', { email: u.email, password: 'wrong' })).status, 401);
+  assert.equal((await q.get('SELECT failed_logins FROM users WHERE id=?', uid)).failed_logins, 1);
+  assert.equal((await c('POST', '/auth/login', { email: u.email, password: 'Passw0rd1' })).status, 200);
 });
 
 test('authn: suspended accounts are signed out immediately and blocked from login; supplier/agent accounts cannot sign in', async () => {
@@ -456,4 +466,5 @@ after(async () => {
   for (const r of (await a('GET', '/rfqs')).data) if (ids.has(r.buyer_id)) await a('DELETE', `/admin/rfqs/${r.id}`);
   for (const u of users) await a('DELETE', `/admin/users/${u.id}`);
   for (const p of (await a('GET', '/admin/products')).data) if (/^(Lifecycle Tee|Cat Probe)/.test(p.name)) await a('DELETE', `/admin/products/${p.id}`);
+  await pool.end();
 });

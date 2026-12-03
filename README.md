@@ -76,7 +76,7 @@ Express serves the API **and** the built React app from one process. Product pho
 - **EC2 (live)**: pushing to `main` deploys `deploy/docker-compose.prod.yml`. Caddy (`deploy/Caddyfile`) serves https://thebulkbuyers.com and https://api.thebulkbuyers.com (API only) with auto-renewing certificates. The server needs ports 80 and 443 open.
 
 ## Security
-- **Authentication:** bcrypt passwords, signed httpOnly `SameSite=Lax` cookie (7 days, `Secure` in production). Changing or admin-resetting a password revokes every other session. 5 failed logins lock the account for 15 minutes (`MAX_LOGIN_FAILS`). Suspending a user signs them out immediately. Self-registration only creates buyers.
+- **Authentication:** bcrypt passwords, signed httpOnly `SameSite=Lax` cookie (7 days, `Secure` in production). Changing or admin-resetting a password revokes every other session. At least 5 failed logins within 15 minutes lock the account for 15 minutes (`MAX_LOGIN_FAILS` can raise this threshold); the counter resets after 15 minutes without a failed attempt. Suspending a user signs them out immediately. Self-registration only creates buyers.
 - **Authorization:** role checks on every route (anonymous → 401, wrong role → 403); buyers can only read or change their own RFQs, orders, addresses and wishlist; admin cannot delete, demote or suspend themselves or remove the last admin.
 - **CSRF:** unsafe requests whose `Origin` is cross-site are rejected (add trusted origins with `ALLOWED_ORIGINS`).
 - **Audit trail:** every admin write is logged (`GET /api/admin/audit`).

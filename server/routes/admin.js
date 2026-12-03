@@ -75,7 +75,7 @@ router.put('/users/:id', async (req, res) => {
 });
 router.put('/users/:id/password', async (req, res) => {
   if (!strong(req.body?.password)) return res.status(400).json({ error: 'Password needs 8+ characters with letters and numbers' });
-  const r = await q.run('UPDATE users SET password_hash=?, token_version=token_version+1, failed_logins=0, locked_until=NULL WHERE id=?', bcrypt.hashSync(req.body.password, 10), int(req.params.id)); // also revokes their sessions + unlocks
+  const r = await q.run('UPDATE users SET password_hash=?, token_version=token_version+1, failed_logins=0, last_failed_login_at=NULL, locked_until=NULL WHERE id=?', bcrypt.hashSync(req.body.password, 10), int(req.params.id)); // also revokes their sessions + unlocks
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'User not found' });
 });
 router.delete('/users/:id', async (req, res) => {

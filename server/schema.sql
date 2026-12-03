@@ -157,6 +157,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_notes TEXT DEFAULT '';
 -- Authentication hardening: session revocation, lockout, audit trail
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_failed_login_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;
 CREATE TABLE IF NOT EXISTS audit_log(
   id SERIAL PRIMARY KEY, user_id INTEGER, user_email TEXT, method TEXT, path TEXT, status INTEGER, ip TEXT, created_at TIMESTAMPTZ DEFAULT now()
