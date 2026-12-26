@@ -143,15 +143,19 @@ jobs:
           fi
           mkdir -p ~/thebulkbuyers
           REMOTE
-      - name: Upload compose file and environment
+      - name: Upload compose file and set the image
         run: |
           scp deploy/docker-compose.prod.yml ec2:thebulkbuyers/docker-compose.yml
           scp deploy/Caddyfile ec2:thebulkbuyers/Caddyfile
-          umask 077
-          printf '%s\n' "${{ secrets.PROD_ENV_FILE }}" > prod.env
-          echo "APP_IMAGE=${IMAGE}:${GITHUB_SHA}" >> prod.env
-          scp prod.env ec2:thebulkbuyers/.env
-          rm -f prod.env
+          # The server's .env holds the database password its data was created with, so keep it.
+          # PROD_ENV_FILE is only used to set up a server that has no .env yet.
+          if ! ssh ec2 'test -f thebulkbuyers/.env'; then
+            umask 077
+            printf '%s\n' "${{ secrets.PROD_ENV_FILE }}" > prod.env
+            scp prod.env ec2:thebulkbuyers/.env
+            rm -f prod.env
+          fi
+          ssh ec2 "cd thebulkbuyers && umask 077 && { grep -v '^APP_IMAGE=' .env; echo 'APP_IMAGE=${IMAGE}:${GITHUB_SHA}'; } > .env.new && mv .env.new .env"
       - name: Pull image and restart
         run: |
           ssh ec2 'bash -s' <<REMOTE

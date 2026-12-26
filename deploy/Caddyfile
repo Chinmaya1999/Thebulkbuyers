@@ -25,3 +25,46 @@ api.thebulkbuyers.com {
 http://:8080, :80 {
 	redir https://thebulkbuyers.com{uri} permanent
 }
+
+# This server also serves these other sites. Keep their blocks: the deploy replaces the live file with this one.
+# --- Agri Global (grains) --- keep this block in thebulkbuyers' deploy/Caddyfile too
+agriglobal.co.in {
+	encode gzip
+	handle /api/* {
+		reverse_proxy grains-api:5050
+	}
+	handle {
+		reverse_proxy grains-web:80
+	}
+}
+
+www.agriglobal.co.in {
+	redir https://agriglobal.co.in{uri} permanent
+}
+
+api.agriglobal.co.in {
+	encode gzip
+	reverse_proxy grains-api:5050
+}
+
+# --- DXB Beauty (served by ~/dxbbeauty) ---
+dxbbeauty.com {
+	tls pradipta@uuoinnovation.com
+	reverse_proxy dxbbeauty-web:80
+}
+
+www.dxbbeauty.com {
+	tls pradipta@uuoinnovation.com
+	redir https://dxbbeauty.com{uri} permanent
+}
+
+api.dxbbeauty.com {
+	tls pradipta@uuoinnovation.com
+	@api path /api/* /uploads/*
+	handle @api {
+		reverse_proxy dxbbeauty-web:80
+	}
+	handle {
+		respond `{"error":"Not found"}` 404
+	}
+}
