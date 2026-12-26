@@ -1,14 +1,13 @@
-// Welcome screen motion: goods swinging on one rail, turning as they slide, with each side growing under the pointer.
-const FRAMES = 15, WIDE = .62;
+// Welcome screen motion: photographed goods swinging on one rail, turning as they slide, with each side growing under the pointer.
+const WIDE = .62;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const cell = f => `${(f % 5) * 25}% ${Math.floor(f / 5) * 50}%`;
 const place = (o, a, b) => { const m = Math.abs(o); return Math.sign(o) * (m < 1 ? m * a : a + (m - 1) * b); };
 
 export function mountRail(root, sides, stage) {
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   const panels = [...sides.querySelectorAll('.wl-side')], names = panels.map(p => p.querySelector('.wl-name'));
   const bars = [...stage.querySelectorAll('.wl-bar')], nodes = [...stage.querySelectorAll('.wl-item')];
-  const items = nodes.map(() => ({ x: null, v: 0, a: 0, w: 0, f: -1 }));
+  const items = nodes.map(() => ({ x: null, v: 0, a: 0, w: 0 }));
   const sway = [0, 0], target = [0, 0];
   let on = -1, split = .5, speed = 0, W = 0, H = 0, pad = 0, stack = false, widths, dead = false, raf = 0;
 
@@ -55,7 +54,7 @@ export function mountRail(root, sides, stage) {
       // Spread the row so its two ends stay inside this side.
       const u = (width - H * .30) / 2, k = u / 2.55, A = 1.55 * k, B = k, f = sway[i];
       const l = place(-2 - f, A, B), r = place(2 - f, A, B), z = 2 * u / (r - l), shift = -(l + r) / 2 * z;
-      const turn = clamp(62 - (width / H - 1.2) * 14, 34, 66), enter = still ? 0 : Math.pow(1 - clamp((age - .1) / 1.5, 0, 1), 3) * W * .75 * (i ? 1 : -1);
+      const turn = clamp(34 - (width / H - 1.2) * 8, 18, 36), enter = still ? 0 : Math.pow(1 - clamp((age - .1) / 1.5, 0, 1), 3) * W * .75 * (i ? 1 : -1);
       for (let j = 0; j < 5; j++) {
         const n = i * 5 + j, o = j - 2 - f, m = Math.min(1, Math.abs(o)), x = centre + place(o, A, B) * z + shift + enter, q = items[n], el = nodes[n];
         if (!still) {
@@ -63,11 +62,11 @@ export function mountRail(root, sides, stage) {
           q.w += (-46 * q.a - 2.6 * q.w) * dt; q.a = clamp(q.a + q.w * dt, -.42, .42);
         }
         q.x = x;
-        const yaw = clamp(-clamp(o, -1, 1) * turn + (still ? 0 : q.a * 30), -70, 70), raw = (yaw + 70) / 10;
-        if (q.f < 0 || Math.abs(raw - q.f) > .62) { q.f = clamp(Math.round(raw), 0, FRAMES - 1); el.firstElementChild.style.backgroundPosition = cell(q.f); }
+        // A photo has one face, so it turns only as far as it still reads well.
+        const yaw = clamp(-clamp(o, -1, 1) * turn + (still ? 0 : q.a * 30), -42, 42);
         el.style.transform = `translate(${x.toFixed(1)}px,${top}px) scale(${(1 - .1 * m).toFixed(3)})`;
         el.style.zIndex = 20 - Math.round(Math.abs(o) * 3);
-        el.firstElementChild.style.transform = `rotate(${(q.a + (still ? 0 : Math.sin(t / 900 + n * 1.7) * .012)).toFixed(4)}rad)`;
+        el.firstElementChild.style.transform = `perspective(900px) rotateY(${yaw.toFixed(1)}deg) rotate(${(q.a + (still ? 0 : Math.sin(t / 900 + n * 1.7) * .012)).toFixed(4)}rad)`;
       }
     }
   };

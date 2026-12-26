@@ -15,9 +15,6 @@ const BUSINESSES = [
   { id: 'apparel', name: 'Bulk Buyers', tag: 'Apparel', text: 'Wholesale garments, footwear, accessories and uniforms.', cta: 'Shop apparel', href: '/', goods: ['shoes', 'jacket', 'shirt', 'dress', 'trousers'] },
   { id: 'agri', name: 'Agri Global', tag: 'Agriculture', text: 'Agriculture products supplied in bulk.', cta: 'View agri products', href: AGRI_URL || '/agri', goods: ['peanut', 'onion', 'maize', 'wheat', 'sack'] }
 ];
-// Which of the 15 turned views a piece starts on: the ones further out are turned towards the middle.
-const cell = j => { const f = 7 - Math.max(-1, Math.min(1, j - 2)) * 5; return `${(f % 5) * 25}% ${Math.floor(f / 5) * 50}%`; };
-
 export default function Splash() {
   const navigate = useNavigate(), root = useRef(), sides = useRef(), stage = useRef(), rail = useRef();
   useEffect(() => { document.title = 'Bulk Buyers — Apparel & Agriculture in Bulk'; }, []);
@@ -39,8 +36,9 @@ export default function Splash() {
       </a>)}
       <div className="wl-stage" ref={stage} aria-hidden="true">
         <div className="wl-bar" /><div className="wl-bar" />
-        {BUSINESSES.flatMap((b, i) => b.goods.map((g, j) => <div className="wl-item" key={g} style={{ left: 0, zIndex: 20 - Math.abs(j - 2) * 2 }}><div style={{ backgroundImage: `url(/welcome/${g}.webp)`, backgroundPosition: cell(j) }} /></div>))}
+        {BUSINESSES.flatMap((b, i) => b.goods.map((g, j) => <div className="wl-item" key={g} style={{ left: 0, zIndex: 20 - Math.abs(j - 2) * 2 }}><div style={{ backgroundImage: `url(/welcome/${g}.webp)` }} /></div>))}
       </div>
     </div>
+    <a className="wl-credits" href="/welcome/credits.txt" target="_blank" rel="noopener">Photo credits</a>
   </main></div>;
 }
