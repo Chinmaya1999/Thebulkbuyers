@@ -1,5 +1,5 @@
 /* ===== Dashboards — refined account workspace (same luxury system) ===== */
-.dsh{--accent:#B88A55;display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh;background:var(--bg)}
+.dsh{--accent:#0B57FF;display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh;background:var(--bg)}
 .dside{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:26px 0 18px;overflow:auto}
 .dside .logo{padding:0 26px 22px;display:block}.dside .logo img{height:auto;max-width:100%}
 .dside .who{margin:0 18px 18px;padding:14px;border:1px solid var(--line);background:var(--bg);display:flex;gap:12px;align-items:center}

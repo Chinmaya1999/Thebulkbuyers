@@ -1,3 +1,4 @@
+import Band from '../components/Band.jsx';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -56,9 +57,8 @@ export default function QuickOrder() {
   const onFile = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 1e6) return setErr('File too large (max 1 MB)'); setText(await f.text()); setRes(null); e.target.value = ''; };
   const template = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv' })); a.download = 'quick-order-template.csv'; a.click(); URL.revokeObjectURL(a.href); };
 
-  return <section className="section"><div className="container" style={{ maxWidth: 980 }}>
-    <p className="eyebrow">Wholesale procurement</p><h1 className="display h-lg" style={{ margin: '10px 0 8px' }}>Quick order</h1>
-    <p className="lead" style={{ marginBottom: 26 }}>Already know your SKUs? Paste them below or upload a CSV — one line per SKU: <code>sku, qty, size, colour</code>. Size and colour are optional.</p>
+  return <><Band colour="orange" title="Quick order" lead={<>Already know your SKUs? Paste them below or upload a CSV, one line per SKU: <code>sku, qty, size, colour</code>. Size and colour are optional.</>} />
+    <section className="section"><div className="container" style={{ maxWidth: 980 }}>
     <div className="form card-box">
       <label>Order lines<textarea rows="8" value={text} onChange={e => { setText(e.target.value); setRes(null); }} placeholder={'TBB-MEN-00001, 120, M, #111111\nTBB-MEN-00002, 300'} spellCheck="false" style={{ fontFamily: 'ui-monospace, monospace' }} /></label>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -73,5 +73,5 @@ export default function QuickOrder() {
         <button className="btn" style={{ marginTop: 16 }} onClick={addAll}>Add {ok.length} line{ok.length === 1 ? '' : 's'} to cart</button></>}
       {bad.length > 0 && <><h2 className="display h-md" style={{ margin: '28px 0 12px', color: '#a33' }}>Needs attention ({bad.length})</h2>
         <ul style={{ display: 'grid', gap: 8 }}>{bad.map((r, i) => <li key={i} className="notice" style={{ margin: 0 }}><b>{r.raw}</b> — {r.error}</li>)}</ul></>}</div>}
-  </div></section>;
+  </div></section></>;
 }

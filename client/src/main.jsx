@@ -8,6 +8,7 @@ import { CartProvider } from './cart.jsx';
 import { Motion } from './components/motion.jsx';
 import './styles/lux.css';
 import './styles/dash.css';
+import './styles/design.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode><BrowserRouter><Motion><ToastProvider><AuthProvider><CartProvider><App /></CartProvider></AuthProvider></ToastProvider></Motion></BrowserRouter></StrictMode>

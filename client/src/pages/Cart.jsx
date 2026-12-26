@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../cart.jsx';
 import { colorName, img, money2 } from '../lib.js';
+import Stack3D from '../components/Stack3D.jsx';
 import * as Ic from '../components/icons.jsx';
 import { AnimatePresence, m } from '../components/motion.jsx';
 
@@ -20,10 +21,9 @@ export function Summary({ t, pricing, cta }) {
 export default function CartPage() {
   const { items, priced, pricing, setQty, remove, removeProduct, clear } = useCart(), nav = useNavigate();
   const groups = priced?.products || [], t = priced?.totals, blocked = !priced || priced.issues.length > 0;
-  return <div className="container"><div className="crumbs" style={{ paddingTop: 22 }}><Link to="/">Home</Link>/<span>Cart</span></div>
-    <h1 className="h-lg" style={{ margin: '14px 0 6px' }}>Your cart</h1>
-    {!items.length ? <div className="empty"><h3>Your cart is empty</h3><p className="mute">Order size-and-colour matrices in bulk from any product page.</p><Link className="btn" to="/shop">Explore collections</Link></div> :
-    <div className="cartpage"><div>
+  if (!items.length) return <div className="container"><div className="empty" style={{ minHeight: '50vh', alignContent: 'center' }}><h1 className="xl2">Your load is empty</h1><p className="mute">Order size-and-colour matrices in bulk from any product page.</p><Link className="btn" to="/shop">Explore collections</Link></div></div>;
+  const count = items.reduce((a, i) => a + i.qty, 0);
+  return <div className="load"><div className="lines"><h1 className="xl2" style={{ marginBottom: 24 }}>Your load</h1>
       <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--ink)', paddingBottom: 10 }}><span className="label">{groups.length || '…'} product{groups.length === 1 ? '' : 's'} · grouped by variant</span><button className="rm" onClick={() => confirm('Remove everything from your cart?') && clear()}>Clear cart</button></div>
       {!priced && <div className="skel" style={{ height: 260, marginTop: 20 }} />}
       <AnimatePresence initial={false}>{groups.map(g => <m.div className="citem" key={g.productId} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }}>
@@ -38,6 +38,7 @@ export default function CartPage() {
         <div className="right" style={{ textAlign: 'right', display: 'grid', alignContent: 'space-between', justifyItems: 'end' }}><div><b className="num" style={{ fontSize: 20 }}>{money2(g.taxable)}</b><div className="label">{g.qty} pcs</div></div><button className="rm" onClick={() => removeProduct(g.productId)}>Remove product</button></div>
       </m.div>)}</AnimatePresence>
       <Link to="/shop" className="link" style={{ display: 'inline-block', marginTop: 26 }}>Continue shopping</Link></div>
+    <div className="side"><div className="view"><Stack3D qty={count} tints={items.map(i => ({ n: i.qty, c: i.color }))} label={`A stack showing the ${count} pieces in your cart`} /></div>
       <Summary t={t} pricing={pricing} cta={<><button className="btn block" disabled={blocked || pricing} onClick={() => nav('/checkout')}>Proceed to checkout</button>{priced?.issues.map(i => <p className="form-err" key={i.message}>{i.message}</p>)}<p className="label" style={{ textAlign: 'center' }}>Invoice with GST breakdown for every order</p></>} />
-    </div>}</div>;
+    </div></div>;
 }

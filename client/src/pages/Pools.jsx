@@ -1,3 +1,4 @@
+import Band from '../components/Band.jsx';
 import { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
@@ -56,10 +57,8 @@ export default function Pools() {
     toast(result.filled ? 'MOQ reached — your separate order is ready' : `${num(result.reserved_quantity)} of ${num(result.target_quantity)} pcs reserved`);
   };
 
-  return <section className="section"><div className="container" style={{ maxWidth: 1050 }}>
-    <p className="eyebrow">Community sourcing</p>
-    <h1 className="display h-lg" style={{ margin: '10px 0 8px' }}>MOQ pools</h1>
-    <p className="lead" style={{ marginBottom: 24 }}>Combine buyer allocations to meet a manufacturer’s minimum order. No payment or order is created until the MOQ is reached; then each buyer gets a separate order and invoice.</p>
+  return <><Band title="Share the minimum" lead="Combine buyer allocations to meet a manufacturer’s minimum order. No payment or order is created until the MOQ is reached; then each buyer gets a separate order and invoice." />
+    <section className="section"><div className="container" style={{ maxWidth: 1050 }}>
     {productSlug && (product.loading ? <Loading /> : product.error ? <p className="form-err" role="alert">{product.error.message}</p> : product.data && <>
       <div className="ocard" style={{ marginBottom: 18 }}>
         <div className="hd"><div className="who"><img className="thumb" src={img(product.data.image, 120)} alt="" /><div><h4>{product.data.name}</h4><small>{product.data.seller_company} · MOQ {num(product.data.moq)} pcs</small></div></div></div>
@@ -98,5 +97,5 @@ export default function Pools() {
         : <p className="mute">Your pool allocations will appear here.</p>}
     </div>}
     {selected && <JoinModal pool={{ ...selected, my_quantity: selected.my_quantity || 0, my_allocation: mine.data?.find(x => x.id === selected.id)?.my_allocation || '' }} onClose={() => setSelected(null)} onSaved={joined} />}
-  </div></section>;
+  </div></section></>;
 }

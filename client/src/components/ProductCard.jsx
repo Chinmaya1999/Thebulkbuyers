@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../cart.jsx';
 import { useToast } from '../toast.jsx';
-import { img, money, money2, spreadPack, srcSet } from '../lib.js';
+import { img, money, money2, spreadPack } from '../lib.js';
 import * as Ic from './icons.jsx';
 import { AnimatePresence, m } from './motion.jsx';
 import BulkMatrix from './BulkMatrix.jsx';
+import { Art } from './Tile.jsx';
 
 export function QuickView({ p, onClose }) {
   return <m.div className="modal-bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={e => e.target === e.currentTarget && onClose()}>
@@ -20,13 +21,12 @@ export function QuickView({ p, onClose }) {
 
 export default function ProductCard({ p, view = 'grid' }) {
   const { wish, toggleWish, addLines } = useCart(), toast = useToast(), nav = useNavigate(), [qv, setQv] = useState(false), on = wish.has(p.id);
-  const sizes = p.size_options || [], alt = p.gallery?.[0];
+  const sizes = p.size_options || [];
   const quickAdd = () => { const lines = spreadPack(p.moq, sizes.length ? sizes : ['Free size'], p.colors?.[0] || ''); addLines(p, lines); toast(`MOQ pack of ${p.moq} pcs added`); };
   const mto = p.stock_qty === 0;
   return <><m.article className="pc" layout={false}>
     <div className="pc-media"><Link to={'/product?p=' + p.slug} className="pc-img" aria-label={p.name}>
-      <img src={img(p.image, 700)} srcSet={srcSet(p.image, [400, 700, 1000, 1400])} sizes="(max-width:900px) 50vw, 25vw" alt={p.name} loading="lazy" decoding="async" />
-      {alt && <img className="alt" src={img(alt, 700)} alt="" loading="lazy" />}
+      <Art p={p} />
       <span className="pc-badges">{p.discount_pct >= 40 && <span className="badge accent">Bulk −{p.discount_pct}%</span>}{p.featured ? <span className="badge">Featured</span> : null}</span></Link>
     <button className={'pc-wish' + (on ? ' on' : '')} aria-label={on ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={on} onClick={() => toggleWish(p.id, () => nav('/login?next=' + encodeURIComponent('/product?p=' + p.slug)))}><Ic.Heart /></button>
     <div className="pc-actions"><button onClick={() => setQv(true)}><Ic.Eye width="14" style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />Quick view</button><button onClick={quickAdd}>Add MOQ pack</button></div></div>

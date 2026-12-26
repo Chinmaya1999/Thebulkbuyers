@@ -1,3 +1,4 @@
+import Band from '../components/Band.jsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -41,7 +42,7 @@ export default function Checkout() {
     try { const r = await api('/orders/direct', { method: 'POST', body: { items: items.map(i => ({ productId: i.productId, qty: i.qty, size: i.size, color: i.color })), shipping: ship, billing: same ? null : bill, business: { ...biz, gstin: g }, shipping_method: method, payment_method: pay } }); clear(); setDone(r); scrollTo(0, 0); }
     catch (er) { setErr(er.message); setBusy(false); }
   };
-  return <div className="container"><div className="crumbs" style={{ paddingTop: 22 }}><Link to="/cart">Cart</Link>/<span>Checkout</span></div><h1 className="h-lg" style={{ margin: '14px 0 22px' }}>Checkout</h1>
+  return <><Band title="Check out"><div className="crumbs"><Link to="/cart">Back to your load</Link></div></Band><div className="container" style={{ paddingTop: 28 }}>
     <div className="steps"><span className="on">1 Business &amp; address</span><i /><span className="on">2 Delivery &amp; payment</span><i /><span>3 Confirmation</span></div>
     <form className="cartpage" onSubmit={submit} style={{ paddingTop: 0 }}><div className="card-box">
       <section className="cd-sec"><h3>Business information</h3><div className="row2"><label>Company / business name<input value={biz.company} onChange={e => setBiz({ ...biz, company: e.target.value })} autoComplete="organization" /></label><label>GSTIN (if applicable)<input value={biz.gstin} onChange={e => setBiz({ ...biz, gstin: e.target.value.toUpperCase() })} maxLength={15} placeholder="29ABCDE1234F1Z5" /></label></div>
@@ -57,5 +58,5 @@ export default function Checkout() {
     <div style={{ display: 'grid', gap: 18, alignContent: 'start', position: 'sticky', top: 'calc(var(--hdr) + 16px)' }}>
       <Summary t={t} pricing={pricing} cta={<><div style={{ display: 'grid', gap: 8, borderTop: '1px solid var(--line)', paddingTop: 12 }}>{(priced?.products || []).map(g => <div key={g.productId} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 12.5 }}><span>{g.name} × {g.qty}<br /><span className="mute">{items.filter(i => i.productId === g.productId).map(i => `${i.color ? colorName(i.color) + ' ' : ''}${i.size}×${i.qty}`).join(', ')}</span></span><b className="num">{money2(g.taxable)}</b></div>)}</div>
         <div className="form-err" role="alert">{err}</div><button className="btn block" disabled={busy || pricing || !priced || priced.issues.length > 0}>{busy ? 'Placing order…' : 'Place order'}</button>{priced?.issues.map(i => <p className="form-err" key={i.message}>{i.message}</p>)}</>} />
-      <p className="label" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ic.Shield width="15" />Prices &amp; stock re-verified when you place the order</p></div></form></div>;
+      <p className="label" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ic.Shield width="15" />Prices &amp; stock re-verified when you place the order</p></div></form></div></>;
 }

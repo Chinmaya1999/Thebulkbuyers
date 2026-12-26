@@ -7,24 +7,24 @@ import { img, money, money2, srcSet } from '../lib.js';
 import BulkMatrix from '../components/BulkMatrix.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Carousel from '../components/Carousel.jsx';
+import Stack3D from '../components/Stack3D.jsx';
+import { artFor } from '../components/Tile.jsx';
+import { isDark } from '../catalog.js';
 import * as Ic from '../components/icons.jsx';
 import { AnimatePresence, m, Reveal } from '../components/motion.jsx';
 
 const SIZE_GUIDE = [['S', '52', '68'], ['M', '55', '70'], ['L', '58', '72'], ['XL', '61', '74'], ['XXL', '64', '76'], ['3XL', '67', '78']];
 
-function Gallery({ p }) {
-  const imgs = [p.image, ...(p.gallery || [])].filter(Boolean), [i, setI] = useState(0), [zoom, setZoom] = useState(false), [lb, setLb] = useState(false), st = useRef(), mt = useRef();
+// The product on its colour stage: the cut-out first (when there is one), then the catalogue photos.
+function Stage({ p }) {
+  const a = artFor(p), imgs = [a.src, p.image, ...(p.gallery || [])].filter(Boolean), [i, setI] = useState(0), [lb, setLb] = useState(false);
   useEffect(() => setI(0), [p.id]);
-  const move = e => { const r = st.current.getBoundingClientRect(); st.current.style.setProperty('--ox', ((e.clientX - r.left) / r.width * 100) + '%'); st.current.style.setProperty('--oy', ((e.clientY - r.top) / r.height * 100) + '%'); };
-  const [dot, setDot] = useState(0);
-  return <div><div className={'gal' + (imgs.length > 1 ? '' : ' solo')}>
-    {imgs.length > 1 && <div className="thumbs">{imgs.map((u, k) => <button key={u} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`Image ${k + 1}`}><img src={img(u, 200)} alt="" loading="lazy" /></button>)}</div>}
-    <div className="stage" ref={st} onMouseEnter={() => matchMedia('(hover:hover)').matches && setZoom(true)} onMouseLeave={() => setZoom(false)} onMouseMove={move} onClick={() => setLb(true)} role="button" tabIndex={0} aria-label="Open full-size image" onKeyDown={e => e.key === 'Enter' && setLb(true)}>
-      <AnimatePresence mode="wait"><m.img key={imgs[i]} src={img(imgs[i], 1600)} srcSet={srcSet(imgs[i])} sizes="(max-width:1000px) 100vw, 55vw" alt={p.name} className={zoom ? 'zoomed' : ''} style={zoom ? { transform: 'scale(2)' } : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }} fetchpriority="high" /></AnimatePresence>
-      <span className="hint">Hover to zoom · click to enlarge</span></div>
-    <div className="carousel-m" ref={mt} onScroll={e => setDot(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>{imgs.map(u => <img key={u} src={img(u, 1000)} alt={p.name} loading="lazy" />)}</div></div>
-    {imgs.length > 1 && <div className="dots-m">{imgs.map((_, k) => <i key={k} className={k === dot ? 'on' : ''} />)}</div>}
-    <AnimatePresence>{lb && <m.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLb(false)} role="dialog" aria-label="Full-size image"><img src={img(imgs[i], 3200)} alt={p.name} /></m.div>}</AnimatePresence></div>;
+  const u = imgs[i] || imgs[0], cut = u === a.src;
+  return <>
+    <div className="figure">{cut ? <img className="bob" src={u} alt={p.name} /> : <img className="photo" src={img(u, 1600)} srcSet={srcSet(u)} sizes="(max-width:900px) 100vw, 50vw" alt={p.name} onClick={() => setLb(true)} />}</div>
+    {imgs.length > 1 && <div className="thumbs2">{imgs.map((x, k) => <button type="button" key={x} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`Image ${k + 1}`}><img src={x === a.src ? x : img(x, 200)} alt="" loading="lazy" /></button>)}</div>}
+    <AnimatePresence>{lb && <m.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLb(false)} role="dialog" aria-label="Full-size image"><img src={img(u, 3200)} alt={p.name} /></m.div>}</AnimatePresence>
+  </>;
 }
 
 export default function Product() {
@@ -51,23 +51,27 @@ export default function Product() {
   if (error || !p) return <div className="container"><div className="empty"><h3>Product not found</h3><p className="mute">It may have been removed or is awaiting approval.</p><Link className="btn" to="/shop">Back to collections</Link></div></div>;
   const on = wish.has(p.id), apparel = !['footwear', 'accessories'].includes(p.category);
   const together4 = (together.data || []).slice(0, 4), tot = totals.total;
+  const bg = artFor(p).bg, what = `${p.name} ${p.sub_name || ''}`, kind = /\bcap\b|\bhat\b/i.test(what) ? 'cap' : /t-?shirt|\btee\b/i.test(what) ? 'tee' : 'cloth';
 
-  return <div className={tot > 0 ? 'has-sticky' : ''}><div className="container">
-    <div className="crumbs" style={{ paddingTop: 22 }}><Link to="/">Home</Link>/<Link to="/shop">Shop</Link>/<Link to={'/shop?cat=' + p.category}>{p.category_name}</Link>{p.sub_name && <>/<Link to={`/shop?cat=${p.category}&sub=${p.subcategory}`}>{p.sub_name}</Link></>}</div>
-    <div className="pdp">
-      <Gallery p={p} />
-      <div className="pinfo">
+  return <div className={tot > 0 ? 'has-sticky' : ''}>
+    <section className="phero" style={{ background: bg, color: isDark(bg) ? '#fff' : '#001B4D' }}>
+      <Stage p={p} key={p.id} />
+      <div className="info">
+        <div className="crumbs"><Link to="/shop">Shop</Link>/<Link to={'/shop?cat=' + p.category}>{p.category_name}</Link>{p.sub_name && <>/<Link to={`/shop?cat=${p.category}&sub=${p.subcategory}`}>{p.sub_name}</Link></>}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{p.featured ? <span className="badge">Featured</span> : null}{p.discount_pct >= 40 && <span className="badge accent">Bulk −{p.discount_pct}% vs MRP</span>}<span className="badge mute">{p.group_name}</span></div>
-        <div><p className="eyebrow">{p.brand || p.seller_company}</p><h1 className="display" style={{ marginTop: 8 }}>{p.name}</h1></div>
+        <div><p>{p.brand || p.seller_company}</p><h1>{p.name}</h1></div>
         <div className="meta-line"><span>SKU <b>{p.sku}</b></span><span>By <Link to={'/shop?seller=' + p.seller_id} style={{ textDecoration: 'underline' }}><b>{p.seller_company}</b></Link></span><span>MOQ <b>{p.moq} pcs</b></span></div>
-        <div className="pprice"><b className="num">{money2(p.price_min)}{p.price_max !== p.price_min && ` – ${money2(p.price_max)}`}</b><span className="mute">per pc, wholesale</span><s className="num">MRP {money(p.mrp)}</s></div>
-        <div className="pbox" id="order"><BulkMatrix p={p} initialQty={initialQty} onTotals={setTotals} apiRef={apiRef} /></div>
-        <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button className="link" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }} onClick={() => toggleWish(p.id, () => nav('/login?next=' + encodeURIComponent(`/product?p=${p.slug}`)))}><Ic.Heart width="15" style={{ fill: on ? 'currentColor' : 'none' }} />{on ? 'Saved to wishlist' : 'Add to wishlist'}</button>
-          {p.stock_qty === 0 && <Link className="link" to={`/pools?product=${encodeURIComponent(p.slug)}`}>Start or join an MOQ pool</Link>}
-          <span className="label" style={{ display: 'inline-flex', gap: 8 }}><Ic.Shield width="15" />Verified manufacturer</span><span className="label" style={{ display: 'inline-flex', gap: 8 }}><Ic.Truck width="15" />Ships from factory</span></div>
-      </div></div>
+        <div className="price"><b>{money2(p.price_min)}{p.price_max !== p.price_min && ` – ${money2(p.price_max)}`}</b><span>per piece, wholesale</span><s>MRP {money(p.mrp)}</s></div>
+        <p><b>{p.stock_qty > 0 ? `${p.stock_qty.toLocaleString('en-US')} ready to ship` : `Made to order in ${p.lead_days} days`}</b></p>
+        <div className="acts-row" style={{ marginTop: 0 }}><a className="cta navy" href="#order">Fill the sizes</a>
+          <button type="button" className="cta white" onClick={() => toggleWish(p.id, () => nav('/login?next=' + encodeURIComponent(`/product?p=${p.slug}`)))}><Ic.Heart width="17" style={{ fill: on ? 'currentColor' : 'none', marginRight: 8 }} />{on ? 'Saved' : 'Save'}</button>
+          {p.stock_qty === 0 && <Link className="cta white" to={`/pools?product=${encodeURIComponent(p.slug)}`}>Join an MOQ pool</Link>}</div>
+      </div>
+    </section>
 
+    <section className="pad porder" id="order"><div><h2 className="xl2" style={{ marginBottom: 22 }}>Fill the sizes</h2><div className="pbox"><BulkMatrix p={p} initialQty={initialQty} onTotals={setTotals} apiRef={apiRef} /></div></div>
+      <div className="yours"><Stack3D key={p.id} qty={tot || 1} kind={kind} label={`A stack showing ${tot} pieces`} /><span>This is your order: {tot.toLocaleString('en-US')} pieces</span></div></section>
+  <div className="pad pdetails-wrap">
     <Reveal><div className="accordion" style={{ maxWidth: 920, marginBottom: 80 }}>
       <details open><summary>Product description</summary><div className="bd"><p>{p.description}</p></div></details>
       <details><summary>Fabric details</summary><div className="bd"><table className="spec"><tbody><tr><td>Fabric / material</td><td>{p.fabric || '—'}</td></tr>{p.gsm > 0 && <tr><td>Weight</td><td>{p.gsm} {p.gsm < 30 ? 'oz' : 'GSM'}</td></tr>}{p.pattern && <tr><td>Pattern</td><td>{p.pattern}</td></tr>}{p.season && <tr><td>Season</td><td>{p.season}</td></tr>}</tbody></table></div></details>
@@ -82,7 +86,7 @@ export default function Product() {
       <details><summary>Return policy</summary><div className="bd">{pol.data?.returns || 'Loading…'}</div></details>
     </div></Reveal>
 
-    {together4.length > 0 && <section className="section tight"><div className="sec-head"><div><p className="eyebrow">Complete the order</p><h2 className="h-lg">Frequently purchased together</h2></div></div>
+    {together4.length > 0 && <section className="section tight"><div className="sec-head"><div><p className="eyebrow">Complete the order</p><h2 className="h-lg">Goes in the same carton</h2></div></div>
       <div className="pgrid">{together4.map(x => <ProductCard key={x.id} p={x} />)}</div></section>}
     {data.related.length > 0 && <section className="section tight" style={{ paddingBottom: 90 }}><div className="sec-head"><div><p className="eyebrow">You may also like</p><h2 className="h-lg">Related products</h2></div></div>
       <Carousel label="Related products">{data.related.map(x => <ProductCard key={x.id} p={x} />)}</Carousel></section>}

@@ -11,6 +11,10 @@ import QuickOrder from './pages/QuickOrder.jsx';
 import Pools from './pages/Pools.jsx';
 import { About, Contact, NotFound } from './pages/Static.jsx';
 import { Login, Register } from './pages/Auth.jsx';
+import Department from './pages/Department.jsx';
+import Deals from './pages/Deals.jsx';
+import NewArrivals from './pages/NewArrivals.jsx';
+import Quote from './pages/Quote.jsx';
 import Splash, { hasPickedStore } from './pages/Splash.jsx';
 import Agri from './pages/Agri.jsx';
 import { useAuth } from './auth.jsx';
@@ -30,6 +34,7 @@ export default function App() {
       <Route path="/" element={<Home />} /><Route path="/shop" element={<Listing />} /><Route path="/product" element={<Product />} />
       <Route path="/cart" element={<CartPage />} /><Route path="/checkout" element={<Checkout />} /><Route path="/categories" element={<Directory />} /><Route path="/quick-order" element={<QuickOrder />} /><Route path="/pools" element={<Pools />} />
       <Route path="/about" element={<About />} /><Route path="/contact" element={<Contact />} /><Route path="/login" element={<Login />} /><Route path="/register" element={<Register />} />
+      <Route path="/department/:slug" element={<Department />} /><Route path="/deals" element={<Deals />} /><Route path="/new-arrivals" element={<NewArrivals />} /><Route path="/quote" element={<Quote />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route path="/dashboard/*" element={user === undefined ? <Boot /> : user ? <Suspense fallback={<Boot />}><Dashboard /></Suspense> : <Navigate to="/login?next=/dashboard" replace />} />

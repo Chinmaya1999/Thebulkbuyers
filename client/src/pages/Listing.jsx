@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useCategories } from '../hooks.js';
 import Filters, { ActiveChips } from '../components/Filters.jsx';
+import Band from '../components/Band.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { GridSkeleton } from '../components/Skeleton.jsx';
 import * as Ic from '../components/icons.jsx';
@@ -15,6 +16,7 @@ export default function Listing() {
   const [params, setParams] = useSearchParams(), qs = params.toString(), { data: nodes } = useCategories();
   const [items, setItems] = useState([]), [meta, setMeta] = useState({ total: 0, page: 1, pages: 1 }), [loading, setLoading] = useState(true), [more, setMore] = useState(false), [err, setErr] = useState('');
   const [facets, setFacets] = useState(null), [view, setView] = useState(() => localStorage.getItem('bb_view') || 'grid'), [drawer, setDrawer] = useState(false), sentinel = useRef();
+  const [cell, setCell] = useState(260);
   const set = n => setParams(n, { replace: true });
   const cat = nodes?.find(n => n.id === params.get('cat')), sub = nodes?.find(n => n.id === params.get('sub'));
 
@@ -38,9 +40,8 @@ export default function Listing() {
   const sortVal = params.get('sort') || '';
 
   return <>
-    <section className="lhead"><div className="container">
-      <div className="crumbs"><Link to="/">Home</Link>/<Link to="/shop">Shop</Link>{cat && <>/<Link to={'/shop?cat=' + cat.id}>{cat.name}</Link></>}{sub && <>/<span>{sub.name}</span></>}</div>
-      <h1>{title}</h1><p className="mute">{cat && !sub ? cat.blurb : 'Compare wholesale prices, MOQs and stock across verified manufacturers.'}</p></div></section>
+    <Band title={title === 'All collections' ? 'The wall' : title} lead={cat && !sub ? cat.blurb : 'Compare wholesale prices, MOQs and stock across verified manufacturers.'}>
+      {(cat || sub) && <div className="crumbs"><Link to="/shop">All products</Link>{cat && <>/<Link to={'/shop?cat=' + cat.id}>{cat.name}</Link></>}{sub && <>/<span>{sub.name}</span></>}</div>}</Band>
     <div className="container layout">
       <aside className="filters desk" aria-label="Filters"><Filters params={params} set={set} facets={facets} nodes={nodes} /></aside>
       <div>
@@ -48,10 +49,11 @@ export default function Listing() {
           <button className="btn sm ghost mob-only" onClick={() => setDrawer(true)}><Ic.Filter /> Filters</button>
           <span className="label" aria-live="polite">{loading ? 'Loading…' : `${meta.total.toLocaleString('en-US')} product${meta.total === 1 ? '' : 's'}`}</span></div>
           <div className="left"><label className="label desk-only" htmlFor="sort">Sort</label><select id="sort" value={sortVal} onChange={e => { const n = new URLSearchParams(params); e.target.value ? n.set('sort', e.target.value) : n.delete('sort'); set(n); }}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            {view === 'grid' && <label className="zoom desk-only">Step back<input type="range" min="190" max="420" step="10" value={cell} onChange={e => setCell(+e.target.value)} aria-label="Product size" />Step closer</label>}
             <div className="viewtoggle desk-only" role="group" aria-label="View"><button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label="Grid view" aria-pressed={view === 'grid'}><Ic.Grid /></button><button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label="List view" aria-pressed={view === 'list'}><Ic.List /></button></div></div></div>
         <ActiveChips params={params} set={set} nodes={nodes} facets={facets} />
         {err && <div className="notice err">Couldn’t load products: {err} <button className="link" onClick={() => fetchPage(1, false)}>Retry</button></div>}
-        {loading ? <GridSkeleton n={8} wide /> : items.length ? <div className={'pgrid wide' + (view === 'list' ? ' plist' : '')}>{items.map(p => <ProductCard key={p.id} p={p} view={view} />)}</div>
+        {loading ? <GridSkeleton n={8} wide /> : items.length ? <div className={'pgrid wide' + (view === 'list' ? ' plist' : '')} style={{ '--cell': cell + 'px' }}>{items.map(p => <ProductCard key={p.id} p={p} view={view} />)}</div>
           : <div className="empty"><h3>No products match</h3><p className="mute">{sub ? <>No styles are listed under <b>{sub.name}</b> yet — post an RFQ and manufacturers will quote.</> : 'Try removing a filter or searching a different term.'}</p><div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}><button className="btn ghost" onClick={() => set(new URLSearchParams())}>Clear filters</button><Link className="btn" to="/dashboard/quotations">Request a quotation</Link></div></div>}
         {more && <div style={{ marginTop: 30 }}><GridSkeleton n={3} wide /></div>}
         {!loading && meta.page < meta.pages && <div className="pager"><div className="sentinel" ref={sentinel} /><button className="btn ghost" disabled={more} onClick={() => fetchPage(meta.page + 1, true)}>Load more</button><span className="label">Showing {items.length} of {meta.total}</span></div>}
